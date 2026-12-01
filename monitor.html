@@ -275,7 +275,7 @@ const DEFAULT = {
   seed: Object.fromEntries(TOPICS.map(t=>[t.id,0])),
   pieces: Object.fromEntries(PIECES.map(p=>[p.id,0])),
   scales: {}, covered: {},
-  settings:{name:'', theoryDate:'2026-11-30', pracDate:'2027-04-01', mins:50, level:'foundation', goal:'distinction', travel:[['2026-12-02','2026-12-24']], lesson1:'2 × 30 min a week (theory + practical)', lesson2:'1 × 60 min a week (practical)'}
+  settings:{name:'', theoryDate:'2026-11-30', pracDate:'2027-04-01', mins:50, level:'foundation', goal:'distinction', travel:[], lesson1:'2 × 30 min a week (theory + practical)', lesson2:'1 × 60 min a week (practical)'}
 };
 let S = JSON.parse(JSON.stringify(DEFAULT));
 let tests = []; let logs = {}; let videos = {}; let practice = {}; let comments = {}; let todayFrozen = false;
@@ -519,7 +519,7 @@ function renderMonitorComments(){ const el = $('#commentsList'); if (!el) return
   el.innerHTML = list.length ? list.slice(0,40).map(c=>`<div class="lesson small" style="${c.ts>commentsReadTs?'border-color:var(--accent)':''}"><span class="muted">${new Date(c.ts).toLocaleString('en-GB',{weekday:'short',day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}${c.ts>commentsReadTs?' · <b style="color:var(--accent)">new</b>':''}</span><br>${esc(c.text)}</div>`).join('') : '<p class="small muted">No comments yet.</p>'; }
 function markCommentsRead(){ const ts = Math.max(0, ...Object.values(comments).map(c=>c.ts||0)); commentsReadTs = ts; rpc({op:'set', path:'parent/commentsRead', data:{ts}}).then(()=>renderMonitorComments()).catch(()=>renderMonitorComments()); }
 function render(){
-  try { if (S && S.settings && (!S.settings.theoryDate || S.settings.theoryDate <= '2026-11-30')) S.settings.theoryDate = '2027-01-29'; } catch(e){}
+  try { if (S && S.settings && (!S.settings.theoryDate || S.settings.theoryDate <= '2026-11-30')) S.settings.theoryDate = '2027-01-29'; if (S && S.settings && Array.isArray(S.settings.travel)) S.settings.travel = S.settings.travel.filter(r=>r[0]!=='2026-12-02'); } catch(e){}
   const name = S.settings.name || 'Student'; $('#title').textContent = name + ' · parent monitor';
   renderMonitorComments();
   const m = mockStats(); const tr = theoryReadiness(), pr = practicalReadiness();
