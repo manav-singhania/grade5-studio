@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script src="config.js"></script>
-<script>window.__G5_BUILD__='2026-12-01.0950';</script>
+<script>window.__G5_BUILD__='2026-12-24.0600';</script>
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -110,6 +110,8 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .autotick.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
 #quitTest.armed{background:var(--bad,#b3261e);color:#fff;border-color:transparent}
 #runTip{border-left:3px solid var(--accent)}
+#qOpts button.picked{outline:3px solid var(--accent);outline-offset:-1px;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+#checkQ[disabled]{opacity:.45;cursor:default}
 .gradeflag{font-size:12px;font-weight:600;letter-spacing:.02em}.gradeflag.g4{color:var(--muted)}.gradeflag.g5{display:inline-block;align-self:flex-start;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--fg);border:1px solid var(--accent);border-radius:6px;padding:3px 8px}.gradeflag.g5 span{font-weight:400}
 .tiplad{border-collapse:collapse;margin:4px 0;font-size:15px}.tiplad th{text-align:left;font-weight:600;padding:6px 10px 6px 0;font-size:13px;color:var(--muted)}.tiplad td{border:1px solid var(--line);padding:6px 10px;text-align:center;font-weight:700;min-width:34px}.tiplad tr:last-child td{color:var(--accent)}
 .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
@@ -310,7 +312,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
         <div class="opts" id="qOpts"></div>
         <div class="explain" id="qExplain" hidden></div>
         <div class="stack" id="qWork" hidden></div>
-        <div class="row"><button class="btn primary" id="nextQ" hidden>Next</button><button class="btn" id="showWork" hidden>Show the working</button></div>
+        <div class="row"><button class="btn primary" id="checkQ" hidden disabled>Check answer</button><button class="btn primary" id="nextQ" hidden>Next</button><button class="btn" id="showWork" hidden>Show the working</button></div>
       </div>
     </div>
     <div id="testDone" class="card stack" hidden>
@@ -1648,10 +1650,10 @@ function showQ(){
   const gb = $('#qGrade'); if (gb) { const g = T.gradeOf(q); gb.className = 'gradeflag ' + (g==='G5' ? 'g5' : 'g4'); gb.innerHTML = g==='G5' ? `★ Grade 5 topic <span>· new at Grade 5: ${esc(T.gradeNote(q))} (not in your Grade 4 book)</span>` : 'Grade 4 topic'; }
   const st = $('#qStave'); if (q.stave) whenVF(()=>drawStave(st, q.stave)); else { st.hidden = true; st.innerHTML=''; }
   $('#qOpts').innerHTML = q.options.map(o=>`<button data-opt="${esc(o)}">${esc(o)}</button>`).join('');
-  $('#qExplain').hidden = true; $('#nextQ').hidden = true; $('#qWork').hidden = true; $('#qWork').innerHTML = ''; $('#showWork').hidden = true;
+  $('#qExplain').hidden = true; $('#nextQ').hidden = true; run.picked = null; { const cq=$('#checkQ'); if (cq) { cq.hidden=false; cq.disabled=true; } } $('#qWork').hidden = true; $('#qWork').innerHTML = ''; $('#showWork').hidden = true;
 }
 function answer(opt){
-  if (run.answered) return; run.answered = true; const q = run.qs[run.i]; const ok = opt === q.answer;
+  if (run.answered) return; run.answered = true; { const cq=$('#checkQ'); if (cq) cq.hidden=true; } const q = run.qs[run.i]; const ok = opt === q.answer;
   if (ok) run.score++; { const g = T.gradeOf(q); const bg = run.byGrade[g] = run.byGrade[g] || {r:0,n:0}; bg.n++; if (ok) bg.r++; } const bt = run.byTopic[q.topic] = run.byTopic[q.topic] || {r:0,n:0}; bt.n++; if (ok) bt.r++; if (q.sub) { const bs = run.bySub[q.sub] = run.bySub[q.sub] || {r:0,n:0}; bs.n++; if (ok) bs.r++; }
   $('#qOpts').querySelectorAll('button').forEach(b=>{ b.disabled = true; if (b.dataset.opt===q.answer) b.classList.add('right'); else if (b.dataset.opt===opt) b.classList.add('wrong'); });
   $('#qExplain').hidden = false; $('#qExplain').innerHTML = `<b>${ok?'Correct.':'Not quite — the answer is '+esc(q.answer)+'.'}</b> ${esc(q.explain)}`;
@@ -1714,7 +1716,8 @@ document.addEventListener('click', e => {
   if (b.dataset.showscale) { showScale(b.dataset.showscale); return; }
   if (b.dataset.variant) { $('#scaleView').dataset.variant = b.dataset.variant; showScale($('#scaleView').dataset.id); return; }
   if (b.dataset.play==='scale') { playScale(); return; }
-  if (b.dataset.opt !== undefined && run) { answer(b.dataset.opt); return; }
+  if (b.id==='checkQ' && run && run.picked!=null && !run.answered) { answer(run.picked); return; }
+  if (b.dataset.opt !== undefined && run) { if (run.answered) return; run.picked = b.dataset.opt; $('#qOpts').querySelectorAll('button').forEach(x=>x.classList.toggle('picked', x===b)); const cq=$('#checkQ'); cq.hidden=false; cq.disabled=false; return; }
   if (b.id==='nextQ' && run) { if (run.i === run.qs.length-1) finishTest(); else { run.i++; showQ(); } return; }
   if (b.id==='quitTest' && run) { const did = run.i + (run.answered?1:0);
     if (did < Math.ceil(0.6*run.qs.length) && !run.quitArmed) { run.quitArmed = true; b.textContent = 'Tap again to stop'; b.classList.add('armed'); toast(`${did} of ${run.qs.length} done — stopping now won’t tick today’s item`);

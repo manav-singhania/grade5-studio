@@ -1,7 +1,7 @@
 {
  "note": {
-  "date": "2026-12-01",
-  "text": "Big update: your teacher says you've finished the Grade 4 book — well done! Your exam is now at the end of January, and the goal is to be exam-ready by 15 January. New: Grade 4 full papers (30 questions, only Grade 4 material) on Wednesdays — your normal plan carries on while you travel. A full Grade 5 mock on Saturdays. In every drill, questions on Grade 5 topics now have a ★ Grade 5 badge, so you can see what's new beyond your Grade 4 book."
+  "date": "2026-12-24",
+  "text": "Fixed your misclick problem: tapping an answer now just selects it (it gets a highlight), and nothing is marked until you tap “Check answer”. You can change your choice before checking. Also: 26/30 on your Grade 5 mock on 20 Dec — that’s Distinction territory. Keep going on the ★ Grade 5 topics, especially transposing instruments."
  },
  "initial": {
   "state/main": {
