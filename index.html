@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script src="config.js"></script>
-<script>window.__G5_BUILD__='2026-12-24.0600';</script>
+<script>window.__G5_BUILD__='2026-12-26.0500';</script>
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -110,6 +110,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 .autotick.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink,#fff)}
 #quitTest.armed{background:var(--bad,#b3261e);color:#fff;border-color:transparent}
 #runTip{border-left:3px solid var(--accent)}
+#qGrade .keepsharp{display:inline-block;margin-right:6px;padding:2px 8px;border-radius:6px;border:1px dashed var(--muted);color:var(--muted);font-weight:600}
 #qOpts button.picked{outline:3px solid var(--accent);outline-offset:-1px;background:color-mix(in srgb,var(--accent) 14%,transparent)}
 #checkQ[disabled]{opacity:.45;cursor:default}
 .gradeflag{font-size:12px;font-weight:600;letter-spacing:.02em}.gradeflag.g4{color:var(--muted)}.gradeflag.g5{display:inline-block;align-self:flex-start;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--fg);border:1px solid var(--accent);border-radius:6px;padding:3px 8px}.gradeflag.g5 span{font-weight:400}
@@ -740,6 +741,13 @@ const T = (() => {
       explainStaves:[{caption:`The ${o.name} as it is actually played (approximate rhythm).`, spec:{clef:'treble', notes:r.notes, beams:r.beams||[], alt:'written-out '+o.name}}] };
   }
 
+  function qOrnamentWritten() {
+    const o = pick(ORN.filter(x=>!x.grace)); const main = pick(['e/4','g/4','b/4','d/5']); const r = realise(o, main);
+    const others = shuffle(ORN.filter(x=>x!==o).map(x=>x.name)).slice(0,3);
+    return { topic:'t9', sub:'Trill, mordents, turn', prompt:'This ornament has been written out in full. Which ornament is it?', stave:{clef:'treble', notes:r.notes, beams:r.beams||[], alt:'written-out '+o.name}, options: shuffle([o.name, ...others]), answer: o.name,
+      explain:`Written out, the ${o.name} is played as: ${r.text}. Clues: a trill keeps alternating with the note above; an upper mordent is note–above–note (3 quick notes); a lower mordent is note–below–note; a turn goes above–note–below–note.`,
+      explainStaves:[{caption:`The sign for the ${o.name}.`, spec:{clef:'treble', notes:[{keys:[main], dur:'h', orn:o.vf}], alt:o.desc}}] };
+  }
   // ---------- Q10 instruments & voices ----------
   const INSTR_FACTS = [
     ['Which family does the cor anglais belong to?','woodwind',['brass','strings','percussion']],
@@ -1048,18 +1056,19 @@ const T = (() => {
       explain:`${key}: key signature ${sigDesc(maj.sig)}${minor?` (find the relative major first: ${rel} minor → ${maj.name} major)`:''}; tonic triad ${rightTr.tones.map(noteName).join('–')}. The student wrote ${sigDesc(sigKey.sig)} and ${tr.tones.map(noteName).join('–')}. Two-step check every time: (1) count the sharps/flats for the key, (2) the triad's bottom note must be the key's tonic, with notes 1–3–5 all on lines or all in spaces.` };
   }
 
-  const GEN = { t1:[qKeySig,qKeySig,qKeySig,qMinorScale,qCircle,qMelodyKey,qEnharmKey,qAltoKeyTriad,qAltoCheck], t2:[qClefNote,qClefNote,qClefNote,qClefRewrite,qEnharmNote], t3:[qTimeSig,qTimeSig,qDivision,qNoteValue,qNoteValue,qRewrite], t4:[qChromatic,qChromaticError], t5:[qInterval], t6:[qDegree], t7:[qChord,qChord,qCadence], t8:[qTransposition], t9:[qOrnament], t10:[qInstrument], t11:[qTerm,qTerm,qTerm,qSign,qSign] };
-  const MOCK_MIX = { t1:3, t2:3, t3:3, t4:1, t5:4, t6:2, t7:3, t8:2, t9:2, t10:3, t11:4 }; // 30 questions
+  const GEN = { t1:[qKeySig,qKeySig,qKeySig,qMinorScale,qCircle,qMelodyKey,qEnharmKey,qAltoKeyTriad,qAltoCheck], t2:[qClefNote,qClefNote,qClefNote,qClefRewrite,qEnharmNote], t3:[qTimeSig,qTimeSig,qDivision,qNoteValue,qNoteValue,qRewrite], t4:[qChromatic,qChromaticError], t5:[qInterval], t6:[qDegree], t7:[qChord,qChord,qCadence], t8:[qTransposition], t9:[qOrnament,qOrnament,qOrnamentWritten], t10:[qInstrument], t11:[qTerm,qTerm,qTerm,qSign,qSign] };
+  const MOCK_MIX = { t3:4, t2:2, t8:2, t1:4, t4:1, t6:2, t5:5, t7:4, t11:3, t9:1, t10:2 }; // 30 questions, weighted like ABRSM's 75-mark paper (26 Dec)
   function question(topic) { const q = pick(GEN[topic])(); q.id = topic + '-' + Math.random().toString(36).slice(2,8); return q; }
   function questionSub(topic, sub) { for (let i=0;i<40;i++) { const q = question(topic); if (!sub || q.sub === sub) return q; } return question(topic); }
   function qsig(q){ try { return (q.prompt||'') + '||' + (q.answer||'') + '||' + (q.stave ? JSON.stringify([q.stave.key, q.stave.time, q.stave.clef, q.stave.notes, q.stave.alt]) : ''); } catch(e){ return (q.prompt||'') + '||' + (q.answer||''); } }
 
   // ---------- Grade 4 vs Grade 5 (1 Dec: teacher says Grade 4 book is finished; Grade 5 topics are flagged as he meets them) ----------
   // Grade 4 = everything in his Grade 4 book (Poco Studio contents page). Grade 5 = the new material on top.
-  const G5_SUBS = new Set(['Tenor clef','Enharmonic keys','Compound intervals','Inversions (b, c)','Cadences','Transposing instruments','Transposing a melody','Voices','Clefs & transposing instruments','French & German terms']);
-  const G5_NOTE = {'Tenor clef':'the tenor clef','Enharmonic keys':'6-sharp / 6-flat keys and their enharmonic pairs','Irregular time signatures':'irregular time signatures (5 and 7 beats)','Compound intervals':'compound intervals (bigger than an octave)','Inversions (b, c)':'chord inversions b and c','Cadences':'cadences','Transposing instruments':'transposing instruments (B♭, A, F)','Transposing a melody':'transposing a melody by an interval','Voices':'voice types (SATB)','Clefs & transposing instruments':'which clefs instruments read, and transposing instruments','French & German terms':'French and German terms'};
+  const G5_SUBS = new Set(['Tenor clef','Enharmonic keys','Compound intervals','Inversions (b, c)','Cadences','Transposing instruments','Transposing a melody','Voices','Clefs & transposing instruments']);
+  const G5_NOTE = {'Tenor clef':'the tenor clef','Enharmonic keys':'6-sharp / 6-flat keys and their enharmonic pairs','Irregular time signatures':'irregular time signatures (5 and 7 beats)','Compound intervals':'compound intervals (bigger than an octave)','Inversions (b, c)':'chord inversions b and c','Cadences':'cadences','Transposing instruments':'transposing instruments (B♭, A, F)','Transposing a melody':'transposing a melody by an interval','Voices':'voice types (SATB)','Clefs & transposing instruments':'which clefs instruments read, and transposing instruments','French & German terms':'German terms'};
   function gradeOf(q){
     if (!q) return 'G4'; const sub = q.sub||''; const txt = [q.prompt, q.answer, q.explain, (q.options||[]).join(' ')].join(' ');
+    if (sub==='French & German terms') return /German/.test(txt) ? 'G5' : 'G4';
     if (G5_SUBS.has(sub)) return 'G5';
     if (q.stave && q.stave.clef === 'tenor') return 'G5';
     if (/tenor clef/i.test(q.prompt||'')) return 'G5';
@@ -1084,7 +1093,7 @@ const T = (() => {
     else if (mode === 'alto') { [qAltoNote,qAltoNote,qAltoNote,qAltoNote,qAltoKeyTriad,qAltoKeyTriad,qAltoKeyTriad,qAltoCheck,qAltoCheck,qAltoCheck].forEach(g=>slots.push({gen:g, fb:g})); }
     else if (mode === 'review') { const ts = (weights && Array.isArray(weights.__topics) && weights.__topics.length) ? weights.__topics : Object.keys(GEN); for (let i=0;i<10;i++){ const tp = pick(ts); slots.push({gen:()=>question(tp), fb:anyTopic}); } }
     else if (mode === 'weak') {
-      if (weights && Array.isArray(weights.__alloc) && weights.__alloc.length) { weights.__alloc.forEach(aa=>{ for (let i=0;i<aa.count;i++) slots.push({gen:()=> aa.sub ? questionSub(aa.topic, aa.sub) : question(aa.topic), fb:()=>question(aa.topic)}); }); }
+      if (weights && Array.isArray(weights.__alloc) && weights.__alloc.length) { weights.__alloc.forEach(aa=>{ for (let i=0;i<aa.count;i++) slots.push({gen:()=>{ const q = aa.sub ? questionSub(aa.topic, aa.sub) : question(aa.topic); if (aa.strong) q.keepSharp = true; return q; }, fb:()=>{ const q = question(aa.topic); if (aa.strong) q.keepSharp = true; return q; }}); }); }
       else { const ws = Object.entries(weights||{}).filter(([k])=>k.indexOf('__')!==0).sort((a,b)=>a[1]-b[1]).slice(0,4).map(e=>e[0]); const ts = ws.length?ws:Object.keys(GEN); for (let i=0;i<12;i++){ const tp = ts[i%ts.length]; slots.push({gen:()=>question(tp), fb:()=>question(tp)}); } }
     }
     else { Object.entries(MOCK_MIX).forEach(([t,n])=>{ for (let i=0;i<n;i++) slots.push({gen:()=>question(t), fb:()=>question(t)}); }); }
@@ -1301,7 +1310,7 @@ const AURAL = [
 ];
 const TOPIC_WEIGHT = {t1:1,t2:1.2,t3:1.2,t4:.6,t5:1.3,t6:.8,t7:1.3,t8:1,t9:.8,t10:1,t11:1.2};
 const FOUND_CAP = 0.75;
-const PLAN_VERSION = 6;
+const PLAN_VERSION = 7;
 const EXAM_MOVED = {from:'2026-11-30', to:'2027-01-29', readyBy:'2027-01-15'}; // 1 Dec: teacher moved the theory exam to end of January
 function migrateDates(){ try { if (S && S.settings && (!S.settings.theoryDate || S.settings.theoryDate <= EXAM_MOVED.from)) { S.settings.theoryDate = EXAM_MOVED.to; if (typeof saveState==='function') saveState(); } if (S && S.settings && Array.isArray(S.settings.travel) && S.settings.travel.some(r=>r[0]==='2026-12-02')) { S.settings.travel = S.settings.travel.filter(r=>r[0]!=='2026-12-02'); if (typeof saveState==='function') saveState(); } } catch(e){} } // 1 Dec: he practises on screen while travelling, so the trip uses the normal plan
 // A parent-requested block retires early once he has shown it is secure: his last 2 finished runs of it both 9/10 or better.
@@ -1433,6 +1442,19 @@ function weakBuckets(){ const out = []; const av = avail(); Object.entries(av).f
 function topWeakAreas(k){ const all = weakBuckets(); const seen = all.filter(b=>b.seen); return (seen.length>=k ? seen : all).slice(0,k).map(b=>b.label); }
 function seenTopics(){ const s = TOPICS.filter(t=>topicScore(t.id).n>0).map(t=>t.id); return s.length>=2 ? s : Object.keys(T.GEN); }
 // Concentrated: the 3 weakest areas he has already met get 4+4+3 questions (enough to fix a misconception), brand-new areas get at most 2 slots, the rest 1 each.
+// 26 Dec revamp: about 80% of practice on weak areas, 20% on a rotating "keep-sharp" check of strong areas.
+// Strong = 6+ recent exam-level answers at 85%+. Keep-sharp picks the strong areas he has gone longest without seeing.
+function subStrength(){ const M = examSubStats(); const last = {}; tests.forEach(t=>{ Object.entries(t.bySub||{}).forEach(([k,v])=>{ if (v.n && (!last[k] || t.ts>last[k])) last[k]=t.ts; }); });
+  const strong = [], weak = []; weakBuckets().forEach(b=>{ if (!b.sub) { weak.push(b); return; } const e = M[b.sub]; const acc = e && e.n ? e.r/e.n : null; if (acc!=null && e.n>=6 && acc>=0.85) strong.push({...b, acc, last:last[b.sub]||0}); else weak.push({...b, acc}); });
+  strong.sort((a,b)=>a.last-b.last); return {strong, weak}; }
+function smartAlloc(n, nStrong, spread){ const {strong, weak} = subStrength(); const nWeak = n - Math.min(nStrong, strong.length); const alloc = []; let used = 0;
+  const add = (b,c,st)=>{ c = Math.min(c, nWeak-used); if (c>0) { alloc.push({topic:b.topic, sub:b.sub, count:c}); used += c; } };
+  const seenW = weak.filter(b=>b.seen), unseenW = weak.filter(b=>!b.seen);
+  if (spread) { const pool = seenW.slice(0,10).concat(unseenW.slice(0,2)); const order = shuffle(pool); for (let i=0; used<nWeak && order.length && i<100; i++) add(order[i%order.length],1); }
+  else { [4,4,3].forEach((c,i)=>{ if (seenW[i]) add(seenW[i], c); }); unseenW.slice(0,1).forEach(b=>add(b,1)); for (let i=3; i<seenW.length && used<nWeak; i++) add(seenW[i],1); let j=0; while (used<nWeak && alloc.length && j<100) { alloc[j % Math.min(3, alloc.length)].count++; used++; j++; } }
+  strong.slice(0, nStrong).forEach(b=>alloc.push({topic:b.topic, sub:b.sub, count:1, strong:true}));
+  return alloc; }
+function shuffle(a){ a = a.slice(); for (let i=a.length-1;i>0;i--){ const j = Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; }
 function adaptiveAlloc(n){ n = n||16; const all = weakBuckets(); if (!all.length) return [{topic:'t5', sub:null, count:n}];
   const seen = all.filter(b=>b.seen), unseen = all.filter(b=>!b.seen); const alloc = []; let used = 0; const add = (b,c)=>{ c = Math.min(c, n-used); if (c>0) { alloc.push({topic:b.topic, sub:b.sub, count:c}); used += c; } };
   [4,4,3].forEach((c,i)=>{ if (seen[i]) add(seen[i], c); });
@@ -1516,11 +1538,10 @@ function renderToday(){
     const mockDay = dow===3 || dow===6;
     if (fix) items.push({k:'fix', m:Math.round(mins*0.3), t:`Fix-it: ${fix.sub}`, d:`Read the 1-minute tip at the top, then 8 Grade-5 questions on just this.${fix.acc!=null?` Your recent exam-level score here: ${Math.round(fix.acc*100)}% — target 85%.`:''} Read every explanation, especially the ones you get right by luck.`, acts:[{label:'▶ Start Fix-it', start:'fix', topic:fix.topic, sub:fix.sub},{label:'📖 Full lesson', sec:true, topic:fix.topic}]});
     else { planFallback = true; } if (!fix) items.push({k:'fix', m:Math.round(mins*0.3), t:`Learn: ${learn.name}`, d:'Read the short lesson on the topic card, then drill it.', acts:[{label:'📖 Read the lesson', topic:learn.id},{label:'Then drill it', sec:true, start:'topic', topic:learn.id}]});
-    if (dow===3) items.push({k:'g4', m:Math.round(mins*0.45), t:'Grade 4 full paper (30 questions)', d:'Wednesday paper: a whole paper made only of Grade 4 material — everything in your Grade 4 book, nothing from Grade 5. All 30 in one sitting.', acts:[{label:'▶ Start Grade 4 paper', start:'g4paper'}]}); else
-    items.push({k:'drill', m:Math.round(mins*0.45), t: dow===6 ? 'Grade 5 full mock (exam level, 30 questions)' : mockDay ? 'Full mock test (timed, all 30 questions)' : 'Weak-spot drill (adaptive, 16 questions)', d: mockDay ? 'Saturday: a full Grade 5 paper at exam level. Grade 5 topics are marked ★. All 30 in one sitting — stopping early does not count.' : `Concentrated on your 3 weakest areas right now: ${topWeakAreas(3).join(', ')||'all areas'}. Finish all 16 — it only ticks when you do.`, acts: mockDay ? [{label:'▶ Start full mock', start:'mock'}] : [{label:'▶ Start weak-spot drill', start:'weak'}]});
+    items.push({k:'drill', m:Math.round(mins*0.45), t: dow===6 ? 'Grade 5 full mock (exam level, 30 questions)' : mockDay ? 'Full mock test (timed, all 30 questions)' : 'Weak-spot drill (adaptive, 16 questions)', d: mockDay ? 'Saturday: a full Grade 5 paper at exam level. Grade 5 topics are marked ★. All 30 in one sitting — stopping early does not count.' : `13 questions on your weak areas (most on ${topWeakAreas(3).join(', ')||'your weakest'}) + 3 🔁 keep-sharp questions on strong areas. Finish all 16 — it only ticks when you do.`, acts: mockDay ? [{label:'▶ Start full mock', start:'mock'}] : [{label:'▶ Start weak-spot drill', start:'weak'}]});
     const pf = PARENT_FOCUS.filter(f=>date <= f.until && !focusMastered(f.mode));
     if (pf.length) { items[0].m = Math.round(mins*0.25); items[1].m = Math.round(mins*0.35); pf.forEach(f=>items.push({k:f.k, m:Math.round(mins*0.2), t:f.t, d:f.d, acts:[{label:f.label, start:f.mode}]})); }
-    items.push({k:'review', m:mins - items.reduce((a,x)=>a+x.m,0), t:'Mixed recall: 10 questions on topics you’ve already done', d:'10 random questions from topics you’ve worked before, so older material stays fresh.', acts:[{label:'▶ Start mixed recall', start:'review'}]});
+    items.push({k:'review', m:mins - items.reduce((a,x)=>a+x.m,0), t:'Mixed recall: 10 questions', d:'7 questions spread across your weak areas + 3 🔁 keep-sharp questions on strong areas you haven’t seen for a while.', acts:[{label:'▶ Start mixed recall', start:'review'}]});
     $('#lessonNote').innerHTML = `<b>Theory only until the exam (end of January — aim to be exam-ready by 15 January).</b> Pieces, scales, sight-reading and aural are still in their tabs for lesson time, but the daily plan stays on theory. <br><b>Lessons:</b> ${esc(S.settings.lesson1)}.`;
   } else {
     $('#todayPhase').textContent = 'Phase 2 · Practical'; $('#todayPhase').className='tag';
@@ -1632,8 +1653,8 @@ function renderSettings(){ $('#sName').value = S.settings.name||''; $('#sTheory'
 let run = null;
 function startTest(mode, topic, sub){
   const lvl = mode==='fix' ? 'exam' : mode==='g4paper' ? 'foundation' : (mode==='mock' && new Date().getDay()===6) ? 'exam' : (S.settings.level||'foundation'); // Fix-it targets come from exam-level evidence, so they are always drilled at exam level
-  T.setLevel(S.settings.level||'foundation'); const w = weakWeights(); if (sub) w.__sub = sub; if (mode==='weak') w.__alloc = adaptiveAlloc(16); if (mode==='review') w.__topics = seenTopics();
-  T.setLevel(lvl); const qs = T.buildTest(mode==='fix' ? 'sub' : mode, topic, w); if (mode==='fix') qs.splice(PLANNED_Q.fix);
+  T.setLevel(S.settings.level||'foundation'); const w = weakWeights(); if (sub) w.__sub = sub; if (mode==='weak') w.__alloc = smartAlloc(16, 3, false); if (mode==='review') w.__alloc = smartAlloc(10, 3, true);
+  T.setLevel(lvl); const qs = T.buildTest(mode==='fix' ? 'sub' : mode==='review' ? 'weak' : mode, topic, w); if (mode==='fix') qs.splice(PLANNED_Q.fix);
   run = { mode, topic, sub, qs, i:0, score:0, byTopic:{}, bySub:{}, byGrade:{}, answered:false, level: lvl, t0: Date.now(), quitArmed:false };
   const qb = $('#quitTest'); if (qb) { qb.textContent = 'End test'; qb.classList.remove('armed'); }
   const tipEl = $('#runTip'); if (tipEl) { const h = mode==='fix' ? tipHTML(sub, topic) : mode==='alto' ? tipHTML('Alto clef workout', 't2') : mode==='g4paper' ? '<div class="eyebrow">Grade 4 full paper</div><p><b>Everything in this paper is Grade 4</b> — the topics in your Grade 4 book. No Grade 5 topics. 30 questions; do them all in one sitting, like the real thing.</p>' : ''; tipEl.hidden = !h; tipEl.innerHTML = h; }
@@ -1647,7 +1668,7 @@ function showQ(){
   const q = run.qs[run.i]; run.answered = false;
   $('#runCount').textContent = `${run.i+1} / ${run.qs.length}`; $('#runScore').textContent = `${run.score} correct`; $('#runBar').style.width = (100*run.i/run.qs.length)+'%';
   $('#qTopic').textContent = TOPICS.find(t=>t.id===q.topic).name; $('#qSub').textContent = q.sub||''; $('#qPrompt').textContent = q.prompt;
-  const gb = $('#qGrade'); if (gb) { const g = T.gradeOf(q); gb.className = 'gradeflag ' + (g==='G5' ? 'g5' : 'g4'); gb.innerHTML = g==='G5' ? `★ Grade 5 topic <span>· new at Grade 5: ${esc(T.gradeNote(q))} (not in your Grade 4 book)</span>` : 'Grade 4 topic'; }
+  const gb = $('#qGrade'); if (gb) { const g = T.gradeOf(q); gb.className = 'gradeflag ' + (g==='G5' ? 'g5' : 'g4'); gb.innerHTML = (q.keepSharp ? '<span class="keepsharp">🔁 Keep-sharp · a strong area, checked so it stays strong</span> ' : '') + (g==='G5' ? `★ Grade 5 topic <span>· new at Grade 5: ${esc(T.gradeNote(q))} (not in your Grade 4 book)</span>` : 'Grade 4 topic'); }
   const st = $('#qStave'); if (q.stave) whenVF(()=>drawStave(st, q.stave)); else { st.hidden = true; st.innerHTML=''; }
   $('#qOpts').innerHTML = q.options.map(o=>`<button data-opt="${esc(o)}">${esc(o)}</button>`).join('');
   $('#qExplain').hidden = true; $('#nextQ').hidden = true; run.picked = null; { const cq=$('#checkQ'); if (cq) { cq.hidden=false; cq.disabled=true; } } $('#qWork').hidden = true; $('#qWork').innerHTML = ''; $('#showWork').hidden = true;
