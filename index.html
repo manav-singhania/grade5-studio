@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script src="config.js"></script>
-<script>window.__G5_BUILD__='2026-12-26.1300';</script>
+<script>window.__G5_BUILD__='2026-12-30.0530';</script>
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -111,6 +111,7 @@ label.f{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--mu
 #quitTest.armed{background:var(--bad,#b3261e);color:#fff;border-color:transparent}
 #runTip{border-left:3px solid var(--accent)}
 #qGrade .keepsharp{display:inline-block;margin-right:6px;padding:2px 8px;border-radius:6px;border:1px dashed var(--muted);color:var(--muted);font-weight:600}
+#qStaves.optgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
 #qOpts button.picked{outline:3px solid var(--accent);outline-offset:-1px;background:color-mix(in srgb,var(--accent) 14%,transparent)}
 #checkQ[disabled]{opacity:.45;cursor:default}
 .gradeflag{font-size:12px;font-weight:600;letter-spacing:.02em}.gradeflag.g4{color:var(--muted)}.gradeflag.g5{display:inline-block;align-self:flex-start;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--fg);border:1px solid var(--accent);border-radius:6px;padding:3px 8px}.gradeflag.g5 span{font-weight:400}
@@ -1058,7 +1059,7 @@ const T = (() => {
       explain:`${key}: key signature ${sigDesc(maj.sig)}${minor?` (find the relative major first: ${rel} minor → ${maj.name} major)`:''}; tonic triad ${rightTr.tones.map(noteName).join('–')}. The student wrote ${sigDesc(sigKey.sig)} and ${tr.tones.map(noteName).join('–')}. Two-step check every time: (1) count the sharps/flats for the key, (2) the triad's bottom note must be the key's tonic, with notes 1–3–5 all on lines or all in spaces.` };
   }
 
-  const GEN = { t1:[qKeySig,qKeySig,qKeySig,qMinorScale,qCircle,qMelodyKey,qEnharmKey,qAltoKeyTriad,qAltoCheck], t2:[qClefNote,qClefNote,qClefNote,qClefRewrite,qEnharmNote], t3:[qTimeSig,qTimeSig,qDivision,qNoteValue,qNoteValue,qRewrite], t4:[qChromatic,qChromaticError], t5:[qInterval], t6:[qDegree], t7:[qChord,qChord,qCadence], t8:[qTransposition,qTransCheck,qTransCheck], mic:[qMusicContext], t9:[qOrnament,qOrnament,qOrnamentWritten], t10:[qInstrument], t11:[qTerm,qTerm,qTerm,qSign,qSign] };
+  const GEN = { t1:[qKeySig,qKeySig,qKeySig,qMinorScale,qCircle,qMelodyKey,qEnharmKey,qAltoKeyTriad,qAltoCheck,qBuildMinor], t2:[qClefNote,qClefNote,qClefNote,qClefRewrite,qEnharmNote], t3:[qTimeSig,qTimeSig,qDivision,qNoteValue,qNoteValue,qRewrite], t4:[qChromatic,qChromaticError], t5:[qInterval,qInterval,qBuildInterval], t6:[qDegree], t7:[qChord,qChord,qCadence,qBuildChord], t8:[qTransposition,qTransCheck,qTransCheck], mic:[qMusicContext], t9:[qOrnament,qOrnament,qOrnamentWritten], t10:[qInstrument], t11:[qTerm,qTerm,qTerm,qSign,qSign] };
   const MOCK_MIX = { t3:4, t2:2, t8:2, t1:3, t4:1, t6:2, t5:4, t7:4, t11:2, t9:1, t10:1, mic:4 }; // 30 questions, weighted like ABRSM's 75-mark paper (26 Dec)
   function question(topic) { const q = pick(GEN[topic])(); q.id = topic + '-' + Math.random().toString(36).slice(2,8); return q; }
   function questionSub(topic, sub) { for (let i=0;i<40;i++) { const q = question(topic); if (!sub || q.sub === sub) return q; } return question(topic); }
@@ -1080,6 +1081,7 @@ const T = (() => {
     if (/\b(F♯ major|G♭ major|D♯ minor|E♭ minor)\b|\b6 (sharps|flats)\b|six (sharps|flats)/.test([q.prompt, q.answer, (q.stave&&q.stave.alt)||''].join(' '))) return 'G5';
     if (q.topic==='t7' && /^II[abc]?$|\bII[abc]?\b/.test(q.answer||'')) return 'G5';
     if (q.topic==='t7' && /plagal/i.test(q.answer||'')) return 'G5';
+    if (q.topic==='t7' && /chord II[abc]?\b/.test(q.prompt||'')) return 'G5';
     return 'G4'; }
   function gradeNote(q){ return G5_NOTE[q.sub] || (q.stave && q.stave.clef==='tenor' ? 'the tenor clef' : /quintuplet|sextuplet|septuplet/i.test(q.prompt+q.answer) ? 'quintuplets and sextuplets' : q.topic==='t3' ? 'irregular time signatures (5 and 7 beats)' : q.topic==='t7' ? 'chord II and the plagal cadence' : 'keys with 6 sharps or flats'); }
   // Grade 4 full paper: 30 questions, only Grade 4 material, in roughly the proportions of the book's model test paper.
@@ -1149,7 +1151,90 @@ const T = (() => {
     return question('t11');
   }
   // One-off masterclass: basics → exam level, each step a short teach panel + check questions
-  function buildTransLesson(){
+  // ---------- 30 Dec: "build it" questions (pick the correct stave — closer to writing the answer yourself) ----------
+  const IVQ = [ ['major 2nd',1,2],['minor 2nd',1,1],['major 3rd',2,4],['minor 3rd',2,3],['perfect 4th',3,5],['augmented 4th',3,6],['perfect 5th',4,7],['diminished 5th',4,6],['major 6th',5,9],['minor 6th',5,8],['major 7th',6,11],['minor 7th',6,10],['perfect octave',7,12],['augmented 5th',4,8],['diminished 7th',6,9] ];
+  const ABCD = ['A','B','C','D'];
+  function optStaves(specs){ return specs.map((sp,i)=>({caption:ABCD[i], spec:sp})); }
+  function qBuildInterval(){
+    for (let t=0;t<80;t++){
+      const base = {letter:pick(LETTERS), acc:pick([0,0,0,-1,1]), oct:4}; if (midi(base) > midi({letter:'A',acc:0,oct:4}) || ['F♭','C♭','E♯','B♯'].includes(noteName(base))) continue;
+      let [name, steps, semis] = pick(IVQ.filter(x=> !F() || !/augmented 5th|diminished 7th/.test(x[0])));
+      let compound = !F() && Math.random()<0.2 && steps<=4; if (compound) { steps += 7; semis += 12; }
+      const top = transNote(base, steps, semis); if (Math.abs(top.acc) > 1) continue;
+      const cands = [ {...top, acc: top.acc+1}, {...top, acc: top.acc-1}, transNote(base, steps+1, semis), transNote(base, steps-1, semis), transNote(base, steps+1, semis+1), transNote(base, steps-1, semis-2) ]
+        .filter(c=>Math.abs(c.acc)<=1 && !(c.letter===top.letter && c.acc===top.acc && c.oct===top.oct));
+      const seen = new Set([noteVf(top)]); const wrong = []; for (const c of shuffle(cands)) { const k = noteVf(c); if (!seen.has(k)) { seen.add(k); wrong.push(c); } if (wrong.length===3) break; }
+      if (wrong.length < 3) continue;
+      const tops = shuffle([top, ...wrong]); const ai = tops.indexOf(top);
+      const label = compound ? `compound ${name} (a ${name} plus an octave)` : name;
+      const mk = tp => ({clef:'treble', width:180, notes:[{keys:[noteVf(base), noteVf(tp)], dur:'w', acc:[base.acc?ACC_VF[String(base.acc)]:null, tp.acc?ACC_VF[String(tp.acc)]:null]}], alt:`${noteName(base)} and ${noteName(tp)}`});
+      const sub = compound ? 'Compound intervals' : /augmented|diminished/.test(name) ? 'Augmented & diminished' : 'Simple intervals (major/minor/perfect)';
+      return { topic:'t5', sub, build:true, prompt:`Which stave shows a ${label} above ${noteName(base)}?`, staves: optStaves(tops.map(mk)), optGrid:true, options: ABCD.slice(), answer: ABCD[ai],
+        explain:`${label[0].toUpperCase()+label.slice(1)} above ${noteName(base)} = ${noteName(top)}. Count the letters first (${noteName(base)} counts as 1 → ${top.letter}), then check the semitones (${semis}). The other staves have the right letter with the wrong accidental, or the wrong letter.` };
+    }
+    return qInterval();
+  }
+  function qBuildChord(){
+    for (let t=0;t<60;t++){
+      const maj = pick(MAJORS.filter(m=>Math.abs(m.sig)<=4)); const sc = majorScale(maj); const degs = F() ? [0,3,4] : [0,1,3,4]; const romans = ['I','II','III','IV','V'];
+      const chord = (d, inv) => { const tones = [sc[d], sc[(d+2)%7], sc[(d+4)%7]]; const order = [tones[inv], tones[(inv+1)%3], tones[(inv+2)%3]]; let oct = ['A','B'].includes(order[0].letter) ? 3 : 4; let prev = -1; const ns = []; order.forEach(x=>{ const li = LETTERS.indexOf(x.letter); if (ns.length && li <= prev) oct++; prev = li; ns.push({...x, oct}); }); return ns; };
+      const d = pick(degs), inv = F() ? 0 : pick([0,1,2]); const want = chord(d, inv); const nameOf = (dd, ii) => romans[dd===0?0:dd===1?1:dd===3?3:4] + 'abc'[ii];
+      const pool = []; degs.forEach(dd=>[0,1,2].forEach(ii=>{ if ((dd!==d || ii!==inv) && (!F() || ii===0)) pool.push([dd,ii]); }));
+      const picks = shuffle(pool).filter(([dd,ii])=> dd===d || ii===inv).slice(0,2).concat(shuffle(pool).slice(0,3)); const wrongSet = []; const seenK = new Set([nameOf(d,inv)]);
+      for (const [dd,ii] of picks) { const k = nameOf(dd,ii); if (!seenK.has(k)) { seenK.add(k); wrongSet.push([dd,ii]); } if (wrongSet.length===3) break; }
+      if (wrongSet.length<3) continue;
+      const all = shuffle([[d,inv], ...wrongSet]); const ai = all.findIndex(([dd,ii])=>dd===d && ii===inv);
+      const mk = ([dd,ii]) => { const ns = chord(dd,ii); return {clef:'treble', key:vfKey(maj.name), width:200, notes:[{keys: ns.map(noteVf), dur:'w'}], alt: ns.map(noteName).join('-')}; };
+      const nm = nameOf(d,inv);
+      return { topic:'t7', sub: inv ? 'Inversions (b, c)' : 'Chords in root position', build:true, prompt:`Which stave shows chord ${nm} in ${maj.name} major?`, staves: optStaves(all.map(mk)), optGrid:true, options: ABCD.slice(), answer: ABCD[ai],
+        explain:`Chord ${romans[d===0?0:d===1?1:d===3?3:4]} in ${maj.name} major is ${[sc[d],sc[(d+2)%7],sc[(d+4)%7]].map(noteName).join('–')}. ${'abc'[inv]==='a'?'Root position: the root':'abc'[inv]==='b'?'First inversion (b): the 3rd':'Second inversion (c): the 5th'} is the lowest note — here ${noteName(want[0])}.` };
+    }
+    return qChord();
+  }
+  function qBuildMinor(){
+    for (let t=0;t<40;t++){
+      const maj = pick(MAJORS.filter(m=>Math.abs(m.sig)<=4)); const sc = majorScale(maj); const rel = REL_MINOR[maj.name]; const tonic = sc[5];
+      const nat = [5,6,0,1,2,3,4,5].map(i=>({...sc[i]})); let oct = ['A','B'].includes(tonic.letter) ? 3 : 4; let prev = -1; nat.forEach(x=>{ const li = LETTERS.indexOf(x.letter); if (prev>=0 && li <= prev) oct++; prev = li; x.oct = oct; });
+      const raise = (arr, idxs) => arr.map((x,i)=> idxs.includes(i) ? {...x, acc:x.acc+1} : {...x});
+      const kinds = { harmonic: raise(nat,[6]), melodic: raise(nat,[5,6]), natural: nat, six: raise(nat,[5]) };
+      if (Object.values(kinds).some(a=>a.some(x=>Math.abs(x.acc)>1))) continue;
+      const which = pick(['harmonic','melodic']); const order = shuffle(Object.keys(kinds)); const ai = order.indexOf(which);
+      const mk = k => ({clef:'treble', key:vfKey(maj.name), width:380, notes: barNotes(maj, kinds[k], 'q'), alt:`${rel} minor ${k}`});
+      return { topic:'t1', sub:'Harmonic & melodic minor', build:true, prompt:`Which stave shows the ${which.toUpperCase()} minor scale of ${rel} minor, going up?`, staves: optStaves(order.map(mk)), options: ABCD.slice(), answer: ABCD[ai],
+        explain: which==='harmonic' ? `Harmonic minor raises the 7th (up and down): in ${rel} minor that is ${noteName(kinds.harmonic[6])}. The key signature is ${sigDesc(maj.sig)} (same as ${maj.name} major).` : `Melodic minor going up raises the 6th and 7th: in ${rel} minor that is ${noteName(kinds.melodic[5])} and ${noteName(kinds.melodic[6])}. Going down it uses the key signature only.` };
+    }
+    return qMinorScale();
+  }
+  const BUILD_BY_SUB = {'Simple intervals (major/minor/perfect)':qBuildInterval,'Augmented & diminished':qBuildInterval,'Compound intervals':qBuildInterval,'Chords in root position':qBuildChord,'Inversions (b, c)':qBuildChord,'Harmonic & melodic minor':qBuildMinor};
+  // generated practice for the masterclass steps (answers computed with transNote, so every question is checked)
+  const IV3 = [['major 2nd',1,2],['minor 3rd',2,3],['perfect 5th',4,7]];
+  function stepQ(step){
+    for (let t=0;t<80;t++){
+      const [ivn, st, se] = pick(IV3); const up = Math.random()<0.5; const s = up?1:-1;
+      if (step===1) { const startI = Math.floor(Math.random()*5); const tune = [0,1,2].map(i=>({letter:LETTERS[(startI+i)%7], acc:0, oct:4+Math.floor((startI+i)/7)})); const res = tune.map(n=>transNote(n, s*st, s*se)); if (res.some(n=>Math.abs(n.acc)>1)) continue;
+        const ans = res.map(noteName).join(' – '); const letterOnly = res.map(n=>n.letter).join(' – '); const wrongDir = tune.map(n=>transNote(n, -s*st, -s*se)); if (wrongDir.some(n=>Math.abs(n.acc)>1)) continue; const off = tune.map(n=>transNote(n, s*(st+1), s*(se+2)));
+        const opts = uniq([ans, letterOnly, wrongDir.map(noteName).join(' – '), off.map(n=>noteName({...n, acc:Math.max(-1,Math.min(1,n.acc))})).join(' – ')]); if (opts.length<4) continue;
+        return {prompt:`${tune.map(noteName).join(' – ')} moved ${up?'UP':'DOWN'} a ${ivn} becomes…`, answer:ans, options:shuffle(opts), explain:`Move every note ${up?'up':'down'} a ${ivn}: ${tune.map((n,i)=>`${noteName(n)}→${noteName(res[i])}`).join(', ')}. Count letters first, then fix the semitones with ♯ or ♭.`}; }
+      if (step===2 || step===5) { const n = {letter:pick(LETTERS), acc:pick([0,0,-1,1]), oct:4}; if (['F♭','C♭','E♯','B♯'].includes(noteName(n))) continue; 
+        if (step===5) { const ins = pick(TC_INS); const toHeard = Math.random()<0.5; const r = toHeard ? transNote(n, -ins.steps, -ins.semis) : transNote(n, ins.steps, ins.semis); if (Math.abs(r.acc)>1) continue;
+          const w = uniq([noteName({...r, acc:r.acc+(r.acc<1?1:-1)}), noteName(toHeard ? transNote(n, ins.steps, ins.semis) : transNote(n, -ins.steps, -ins.semis)), noteName(transNote(n, toHeard?-(ins.steps+1):(ins.steps+1), toHeard?-(ins.semis+2):(ins.semis+2)))]).filter(x=>x!==noteName(r) && !/𝄪|𝄫/.test(x));
+          if (w.length<3) continue;
+          return {prompt: toHeard ? `A ${ins.name} plays a written ${noteName(n)}. Which note do you hear?` : `You want a ${ins.name} to SOUND ${noteName(n)}. Which note do you write?`, answer:noteName(r), options:shuffle([noteName(r), ...w.slice(0,3)]), explain:`${ins.name} sounds a ${ins.iv} lower than written. ${toHeard?'Written → heard: go DOWN':'Heard → written: go UP'} a ${ins.iv}: ${noteName(n)} → ${noteName(r)}.`}; }
+        const r = transNote(n, s*st, s*se); if (Math.abs(r.acc)>1) continue;
+        const w = uniq([{...r, acc:r.acc+1}, {...r, acc:r.acc-1}, transNote(n, s*(st+1), s*se), transNote(n, s*st, s*(se+1))].filter(x=>Math.abs(x.acc)<=1).map(noteName)).filter(x=>x!==noteName(r));
+        if (w.length<3) continue;
+        return {prompt:`What is a ${ivn} ${up?'ABOVE':'BELOW'} ${noteName(n)}?`, answer:noteName(r), options:shuffle([noteName(r), ...w.slice(0,3)]), explain:`Letters: count ${st+1} letters ${up?'up':'down'} from ${n.letter} (counting it as 1) → ${r.letter}. Semitones: a ${ivn} is ${se}, so the answer is ${noteName(r)}.`}; }
+      if (step===3) { const k = pick(MAJORS.filter(m=>Math.abs(m.sig)<=4)); const nk = transKey(k, s*st, s*se); if (!nk || Math.abs(nk.sig)>6) continue; const w = uniq(shuffle(MAJORS.filter(m=>m!==nk && m.name[0]===nk.name[0] || m===transKey(k, -s*st, -s*se) || m===transKey(k, s*(st+1), s*(se+2)))).map(m=>m.name+' major')).filter(x=>x!==nk.name+' major').slice(0,3);
+        if (w.length<3) continue;
+        return {prompt:`A melody in ${k.name} major is transposed ${up?'UP':'DOWN'} a ${ivn}. What is the new key?`, answer:nk.name+' major', options:shuffle([nk.name+' major', ...w]), explain:`Move the key note: ${k.name} ${up?'up':'down'} a ${ivn} = ${nk.name}. New key: ${nk.name} major (${sigDesc(nk.sig)}).`}; }
+      if (step===4) { const k = pick(MAJORS.filter(m=>Math.abs(m.sig)<=3)); const nk = transKey(k, s*st, s*se); if (!nk || Math.abs(nk.sig)>6) continue; const sc = majorScale(k); const di = pick([3,4,1]); const n = {...sc[di], acc: sc[di].acc+1, oct:4}; if (n.acc>1 || ['F♭','C♭','E♯','B♯'].includes(noteName(n))) continue; const r = transNote(n, s*st, s*se); if (Math.abs(r.acc)>1) continue;
+        const nsc = majorScale(nk); const keyAcc = nsc.find(x=>x.letter===r.letter).acc; const show = x => x.acc===0 && keyAcc!==0 ? x.letter+'♮' : noteName(x);
+        const w = uniq([{...r, acc:r.acc-1}, {...r, acc:r.acc+1}, {...nsc[di], oct:4}].filter(x=>Math.abs(x.acc)<=1).map(show)).filter(x=>x!==show(r)); if (w.length<2) continue; if (w.length<3) w.push(transNote(r,1,2).letter);
+        return {prompt:`In ${k.name} major a melody has a ${noteName(n)} (the ${DEGREE_NAMES[di]}, raised). Transposed ${up?'UP':'DOWN'} a ${ivn} into ${nk.name} major, what does it become?`, answer:show(r), options:shuffle(uniq([show(r), ...w]).slice(0,4)), explain:`Use the two-move method on that note: ${noteName(n)} ${up?'up':'down'} a ${ivn} = ${show(r)}. In ${nk.name} major the ${DEGREE_NAMES[di]} is ${noteName(nsc[di])}, raised → ${show(r)}.`}; }
+    }
+    return null;
+  }
+  function buildTransLesson(step){
     const W = s => `<div class="eyebrow">${s}</div>`; const UL = a => `<ul class="facts lessonbullets">${a.map(x=>`<li>${x}</li>`).join('')}</ul>`;
     const mk = (teach, prompt, answer, wrong, explain, extra) => Object.assign({ topic:'t8', sub:'Transposition lesson', lesson:true, teach, prompt, options: shuffle([answer, ...wrong]), answer, explain }, extra||{});
     const s1 = W('Step 1 of 6 · What “transpose” means') + UL(['Transposing = moving <b>every</b> note of a tune up or down by the <b>same distance</b>. The tune stays the same, just higher or lower — like singing Happy Birthday starting on a different note.','The distance is an <b>interval</b>. At Grade 5 you need three: a <b>major 2nd</b>, a <b>minor 3rd</b> and a <b>perfect 5th</b>.','Example: C – D – E moved up a major 2nd becomes D – E – F♯. Every note moved up by the same step.']);
@@ -1171,14 +1256,19 @@ const T = (() => {
       mk(s5, 'You want a B♭ clarinet to SOUND an F. Which note do you write?', 'G', ['E♭','F♯','A'], 'Concert → written: go UP. B♭ clarinet gap = major 2nd. F up a major 2nd = G.'),
       mk(s5, 'A clarinet in A part is written in C major. Which key does it sound in?', 'A major', ['E♭ major','D major','B♭ major'], 'Written → concert: go DOWN a minor 3rd. C(1) B(2) A(3) → A, and A to C is 3 semitones ✓. It sounds in A major.')
     ];
-    const c1 = qTransCheck(TC_INS[2]), c2 = qTransCheck(TC_INS[3]); [c1,c2].forEach(q=>{ q.teach = s6; q.lesson = true; q.sub = 'Transposition lesson'; });
-    return qs.concat([c1, c2]);
+    const tag = q => { q.teach = s6; q.lesson = true; q.sub = 'Transposition lesson'; return q; };
+    if (step === 6) return [TC_INS[0], TC_INS[2], TC_INS[3], pick(TC_INS), pick(TC_INS)].map(i=>tag(qTransCheck(i)));
+    if (step >= 1 && step <= 5) { const byStep = {1:[0],2:[1,2,3],3:[4,5],4:[6,7],5:[8,9,10]}; const teachOf = {1:s1,2:s2,3:s3,4:s4,5:s5};
+      const out = byStep[step].map(i=>qs[i]); const seenP = new Set(out.map(q=>q.prompt)); let guard = 0;
+      while (out.length < 5 && guard++ < 40) { const g = stepQ(step); if (!g || seenP.has(g.prompt) || !g.options.includes(g.answer) || g.options.length < 4) continue; seenP.add(g.prompt); out.push(mk(teachOf[step], g.prompt, g.answer, g.options.filter(o=>o!==g.answer).slice(0,3), g.explain)); }
+      return out; }
+    return qs.concat([tag(qTransCheck(TC_INS[2])), tag(qTransCheck(TC_INS[3]))]);
   }
 
   const SECTIONS = ['Rhythm','Pitch','Keys and Scales','Intervals','Chords','Terms, Signs and Instruments','Music in Context'];
   function sectionOf(q){ if (q.sub==='Music in context') return 'Music in Context'; return {t3:'Rhythm',t2:'Pitch',t8:'Pitch',t1:'Keys and Scales',t4:'Keys and Scales',t6:'Keys and Scales',t5:'Intervals',t7:'Chords',t9:'Terms, Signs and Instruments',t10:'Terms, Signs and Instruments',t11:'Terms, Signs and Instruments'}[q.topic] || 'Pitch'; }
   function buildTest(mode, topic, weights) {
-    if (mode === 'lesson') return buildTransLesson();
+    if (mode === 'lesson') return buildTransLesson(weights && weights.__step);
     const anyTopic = () => question(pick(Object.keys(GEN)));
     const slots = [];
     if (mode === 'topic') { for (let i=0;i<15;i++) slots.push({gen:()=>question(topic), fb:anyTopic}); }
@@ -1188,7 +1278,7 @@ const T = (() => {
     else if (mode === 'alto') { [qAltoNote,qAltoNote,qAltoNote,qAltoNote,qAltoKeyTriad,qAltoKeyTriad,qAltoKeyTriad,qAltoCheck,qAltoCheck,qAltoCheck].forEach(g=>slots.push({gen:g, fb:g})); }
     else if (mode === 'review') { const ts = (weights && Array.isArray(weights.__topics) && weights.__topics.length) ? weights.__topics : Object.keys(GEN); for (let i=0;i<10;i++){ const tp = pick(ts); slots.push({gen:()=>question(tp), fb:anyTopic}); } }
     else if (mode === 'weak') {
-      if (weights && Array.isArray(weights.__alloc) && weights.__alloc.length) { weights.__alloc.forEach(aa=>{ for (let i=0;i<aa.count;i++) slots.push({gen:()=>{ const q = aa.sub ? questionSub(aa.topic, aa.sub) : question(aa.topic); if (aa.strong) q.keepSharp = true; return q; }, fb:()=>{ const q = question(aa.topic); if (aa.strong) q.keepSharp = true; return q; }}); }); }
+      if (weights && Array.isArray(weights.__alloc) && weights.__alloc.length) { weights.__alloc.forEach(aa=>{ for (let i=0;i<aa.count;i++) slots.push({gen:()=>{ const bq = aa.strong && BUILD_BY_SUB[aa.sub] && Math.random()<0.7; const q = bq ? BUILD_BY_SUB[aa.sub]() : aa.sub ? questionSub(aa.topic, aa.sub) : question(aa.topic); if (aa.strong) q.keepSharp = true; return q; }, fb:()=>{ const q = question(aa.topic); if (aa.strong) q.keepSharp = true; return q; }}); }); }
       else { const ws = Object.entries(weights||{}).filter(([k])=>k.indexOf('__')!==0).sort((a,b)=>a[1]-b[1]).slice(0,4).map(e=>e[0]); const ts = ws.length?ws:Object.keys(GEN); for (let i=0;i<12;i++){ const tp = ts[i%ts.length]; slots.push({gen:()=>question(tp), fb:()=>question(tp)}); } }
     }
     else { Object.entries(MOCK_MIX).forEach(([t,n])=>{ for (let i=0;i<n;i++) slots.push({gen:()=>question(t), fb:()=>question(t)}); }); }
@@ -1406,7 +1496,9 @@ const AURAL = [
 ];
 const TOPIC_WEIGHT = {t1:1,t2:1.2,t3:1.2,t4:.6,t5:1.3,t6:.8,t7:1.3,t8:1,t9:.8,t10:1,t11:1.2};
 const FOUND_CAP = 0.75;
-const PLAN_VERSION = 8;
+const PLAN_VERSION = 9;
+function lessonPassed(n){ return tests.some(t=>t.mode==='lesson' && t.sub==='Step '+n && t.total>=5 && t.score>=4); }
+function lessonStepNow(){ for (let n=1;n<=6;n++) if (!lessonPassed(n)) return n; return 7; }
 const EXAM_MOVED = {from:'2026-11-30', to:'2027-01-29', readyBy:'2027-01-15'}; // 1 Dec: teacher moved the theory exam to end of January
 function migrateDates(){ try { if (S && S.settings && (!S.settings.theoryDate || S.settings.theoryDate <= EXAM_MOVED.from)) { S.settings.theoryDate = EXAM_MOVED.to; if (typeof saveState==='function') saveState(); } if (S && S.settings && Array.isArray(S.settings.travel) && S.settings.travel.some(r=>r[0]==='2026-12-02')) { S.settings.travel = S.settings.travel.filter(r=>r[0]!=='2026-12-02'); if (typeof saveState==='function') saveState(); } } catch(e){} } // 1 Dec: he practises on screen while travelling, so the trip uses the normal plan
 // A parent-requested block retires early once he has shown it is secure: his last 2 finished runs of it both 9/10 or better.
@@ -1572,7 +1664,7 @@ function adaptiveAlloc(n){ n = n||16; const all = weakBuckets(); if (!all.length
   for (let i=3; i<seen.length && used<n; i++) add(seen[i],1);
   let j=0; while (used<n && alloc.length && j<100) { alloc[j % Math.min(3, alloc.length)].count++; used++; j++; }
   return alloc; }
-const PLANNED_Q = {lesson:13, g4paper:30, alto:10, topic:15, sub:10, review:10, weak:16, mock:30, fix:8, quick:3};
+const PLANNED_Q = {lesson:5, g4paper:30, alto:10, topic:15, sub:10, review:10, weak:16, mock:30, fix:8, quick:3};
 function stoppedEarly(t){ const p = t.planned || PLANNED_Q[t.mode]; return !!p && t.mode!=='quick' && t.total < Math.ceil(0.8*p); }
 function subTopic(sub){ const t = TOPICS.find(x=>x.subs.includes(sub)); return t ? t.id : null; }
 // Exam-level accuracy per sub-area, using only the most recent 20 answers per sub so improvement shows quickly.
@@ -1644,7 +1736,7 @@ function renderToday(){
     $('#todayPhase').textContent = 'Phase 1 · Theory push'; $('#todayPhase').className='tag new';
     // Audit 29 Oct: lessons were ticked but barely read, and the same sub-areas stayed stuck for weeks. So the first block is now
     // a targeted Fix-it (1-minute tip + 8 exam-level questions on ONE stuck sub-area), rotating among the 3 most stuck.
-    if (!tests.some(t=>t.mode==='lesson' && t.total>=11)) items.push({k:'lesson', m:15, t:'Transposition masterclass (one-off, about 15 minutes)', d:'A step-by-step lesson from the basics up to exam level: what transposing means, the two-move method, keys, accidentals, transposing instruments, then exam-style checks. Each step has a short explanation and a couple of questions.', acts:[{label:'▶ Start the masterclass', start:'lesson'}]});
+    { const ls = lessonStepNow(); if (ls <= 6) items.push({k:'lesson', m:6, t:`Transposition masterclass · step ${ls} of 6`, d:'One short step a day: read the explanation, then 5 questions. Get 4 of 5 right to unlock the next step. Ask Dad or your teacher to sit with you for this one if it feels confusing.', acts:[{label:`▶ Start step ${ls}`, start:'lesson'}]}); }
     const fx = fixTargets(); const fix = fx.length ? fx[dayNum % fx.length] : null;
     const mockDay = dow===3 || dow===6;
     if (fix) items.push({k:'fix', m:Math.round(mins*0.3), t:`Fix-it: ${fix.sub}`, d:`Read the 1-minute tip at the top, then 8 Grade-5 questions on just this.${fix.acc!=null?` Your recent exam-level score here: ${Math.round(fix.acc*100)}% — target 85%.`:''} Read every explanation, especially the ones you get right by luck.`, acts:[{label:'▶ Start Fix-it', start:'fix', topic:fix.topic, sub:fix.sub},{label:'📖 Full lesson', sec:true, topic:fix.topic}]});
@@ -1763,8 +1855,9 @@ function renderSettings(){ $('#sName').value = S.settings.name||''; $('#sTheory'
 /* ---------- Tests ---------- */
 let run = null;
 function startTest(mode, topic, sub){
+  if (mode==='lesson' && !sub) sub = 'Step ' + Math.min(6, lessonStepNow());
   const lvl = (mode==='fix' || mode==='lesson') ? 'exam' : mode==='g4paper' ? 'foundation' : (mode==='mock' && new Date().getDay()===6) ? 'exam' : (S.settings.level||'foundation'); // Fix-it targets come from exam-level evidence, so they are always drilled at exam level
-  T.setLevel(S.settings.level||'foundation'); const w = weakWeights(); if (sub) w.__sub = sub; if (mode==='weak') w.__alloc = smartAlloc(16, 3, false); if (mode==='review') w.__alloc = smartAlloc(10, 3, true);
+  T.setLevel(S.settings.level||'foundation'); const w = weakWeights(); if (sub) w.__sub = sub; if (mode==='lesson') w.__step = parseInt(String(sub).replace('Step ',''),10) || 1; if (mode==='weak') w.__alloc = smartAlloc(16, 3, false); if (mode==='review') w.__alloc = smartAlloc(10, 3, true);
   T.setLevel(lvl); const qs = T.buildTest(mode==='fix' ? 'sub' : mode==='review' ? 'weak' : mode, topic, w); if (mode==='fix') qs.splice(PLANNED_Q.fix);
   run = { mode, topic, sub, qs, i:0, score:0, byTopic:{}, bySub:{}, byGrade:{}, answered:false, level: lvl, t0: Date.now(), quitArmed:false };
   const qb = $('#quitTest'); if (qb) { qb.textContent = 'End test'; qb.classList.remove('armed'); }
@@ -1772,16 +1865,16 @@ function startTest(mode, topic, sub){
   clearInterval(window.__mockClock); const clk = $('#runClock'); if (clk) { clk.hidden = !(mode==='mock' || mode==='g4paper'); clk.textContent = '0:00'; }
   if (mode==='mock' || mode==='g4paper') window.__mockClock = setInterval(()=>{ if (!run) { clearInterval(window.__mockClock); return; } const s = Math.floor((Date.now()-run.t0)/1000); const c = $('#runClock'); if (c) c.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }, 1000);
   $('#testHome').hidden = true; $('#testDone').hidden = true; $('#testRun').hidden = false;
-  $('#runLabel').textContent = (lvl==='exam' ? 'Exam level · ' : 'Foundation level · ') + (mode==='lesson' ? 'Transposition masterclass' : mode==='fix' ? 'Fix-it: ' + sub : mode==='alto' ? 'Alto clef check' : mode==='g4paper' ? 'Grade 4 full paper' : mode==='mock' ? (lvl==='exam' ? 'Grade 5 full mock' : 'Full mock') : mode==='weak' ? 'Weak-spot drill' : mode==='review' ? 'Mixed recall' : mode==='quick' ? 'Sync check' : mode==='sub' ? sub : 'Topic drill: ' + TOPICS.find(t=>t.id===topic).name);
+  $('#runLabel').textContent = (lvl==='exam' ? 'Exam level · ' : 'Foundation level · ') + (mode==='lesson' ? 'Transposition masterclass · ' + sub + ' of 6' : mode==='fix' ? 'Fix-it: ' + sub : mode==='alto' ? 'Alto clef check' : mode==='g4paper' ? 'Grade 4 full paper' : mode==='mock' ? (lvl==='exam' ? 'Grade 5 full mock' : 'Full mock') : mode==='weak' ? 'Weak-spot drill' : mode==='review' ? 'Mixed recall' : mode==='quick' ? 'Sync check' : mode==='sub' ? sub : 'Topic drill: ' + TOPICS.find(t=>t.id===topic).name);
   showQ();
 }
 function showQ(){
-  const q = run.qs[run.i]; run.answered = false;
+  const q = run.qs[run.i]; run.answered = false; run.qShown = Date.now();
   $('#runCount').textContent = `${run.i+1} / ${run.qs.length}`; $('#runScore').textContent = `${run.score} correct`; $('#runBar').style.width = (100*run.i/run.qs.length)+'%';
   $('#qTopic').textContent = TOPICS.find(t=>t.id===q.topic).name; $('#qSub').textContent = q.sub||''; $('#qPrompt').textContent = q.prompt;
   const gb = $('#qGrade'); if (gb) { const g = T.gradeOf(q); gb.className = 'gradeflag ' + (g==='G5' ? 'g5' : 'g4'); gb.innerHTML = (q.keepSharp ? '<span class="keepsharp">🔁 Keep-sharp · a strong area, checked so it stays strong</span> ' : '') + (g==='G5' ? `★ Grade 5 topic <span>· new at Grade 5: ${esc(T.gradeNote(q))} (not in your Grade 4 book)</span>` : 'Grade 4 topic'); }
   const st = $('#qStave'); if (q.stave) whenVF(()=>drawStave(st, q.stave)); else { st.hidden = true; st.innerHTML=''; }
-  const xs = $('#qStaves'); if (xs) { if (q.staves && q.staves.length) { xs.hidden = false; xs.innerHTML = q.staves.map((e,i)=>`<div class="stack" style="gap:4px">${e.caption?`<p class="small"><b>${esc(e.caption)}</b></p>`:''}<div class="paper" data-xs="${i}"></div></div>`).join(''); q.staves.forEach((e,i)=>whenVF(()=>drawStave(xs.querySelector(`[data-xs="${i}"]`), e.spec))); } else { xs.hidden = true; xs.innerHTML = ''; } }
+  const xs = $('#qStaves'); if (xs) { xs.classList.toggle('optgrid', !!q.optGrid); if (q.staves && q.staves.length) { xs.hidden = false; xs.innerHTML = q.staves.map((e,i)=>`<div class="stack" style="gap:4px">${e.caption?`<p class="small"><b>${esc(e.caption)}</b></p>`:''}<div class="paper" data-xs="${i}"></div></div>`).join(''); q.staves.forEach((e,i)=>whenVF(()=>drawStave(xs.querySelector(`[data-xs="${i}"]`), e.spec))); } else { xs.hidden = true; xs.innerHTML = ''; } }
   if (q.teach) { const tp = $('#runTip'); tp.hidden = false; tp.innerHTML = q.teach; }
   if (run.mode==='lesson' && gb) gb.hidden = true; else if (gb) gb.hidden = false;
   if (run.mode==='mock') { const sec = T.sectionOf(q); $('#qTopic').textContent = `Section ${T.SECTIONS.indexOf(sec)+1} · ${sec}`; }
@@ -1792,8 +1885,10 @@ function answer(opt){
   if (run.answered) return; run.answered = true; { const cq=$('#checkQ'); if (cq) cq.hidden=true; } const q = run.qs[run.i]; const ok = opt === q.answer;
   if (ok) run.score++; { const g = T.gradeOf(q); const bg = run.byGrade[g] = run.byGrade[g] || {r:0,n:0}; bg.n++; if (ok) bg.r++; } const bt = run.byTopic[q.topic] = run.byTopic[q.topic] || {r:0,n:0}; bt.n++; if (ok) bt.r++; if (q.sub) { const bs = run.bySub[q.sub] = run.bySub[q.sub] || {r:0,n:0}; bs.n++; if (ok) bs.r++; }
   $('#qOpts').querySelectorAll('button').forEach(b=>{ b.disabled = true; if (b.dataset.opt===q.answer) b.classList.add('right'); else if (b.dataset.opt===opt) b.classList.add('wrong'); });
-  $('#qExplain').hidden = false; $('#qExplain').innerHTML = `<b>${ok?'Correct.':'Not quite — the answer is '+esc(q.answer)+'.'}</b> ${esc(q.explain)}`;
-  $('#nextQ').hidden = false; $('#nextQ').textContent = run.i === run.qs.length-1 ? 'Finish' : 'Next'; $('#runScore').textContent = `${run.score} correct`; $('#nextQ').focus();
+  const secs = (Date.now() - (run.qShown||Date.now()))/1000; if (secs < 10) run.fast = (run.fast||0) + 1;
+  $('#qExplain').hidden = false; $('#qExplain').innerHTML = (!ok && secs < 10 ? `<p class="small"><b>⏱ ${Math.max(1,Math.round(secs))} seconds — too quick.</b> In the exam you have 2 hours. Read the question twice and work it out step by step.</p>` : '') + `<b>${ok?'Correct.':'Not quite — the answer is '+esc(q.answer)+'.'}</b> ${esc(q.explain)}`;
+  $('#nextQ').hidden = false; $('#nextQ').textContent = run.i === run.qs.length-1 ? 'Finish' : 'Next';
+  if (!ok) { const nb = $('#nextQ'), lbl = nb.textContent; let c = 5; nb.disabled = true; nb.textContent = `Read the explanation… ${c}`; const iv = setInterval(()=>{ c--; if (c<=0) { clearInterval(iv); nb.disabled = false; nb.textContent = lbl; } else nb.textContent = `Read the explanation… ${c}`; }, 1000); } $('#runScore').textContent = `${run.score} correct`; $('#nextQ').focus();
   if (q.explainStaves && q.explainStaves.length) { if (ok) $('#showWork').hidden = false; else showWorking(q); }
 }
 function showWorking(q){ const w = $('#qWork'); w.hidden = false; $('#showWork').hidden = true;
@@ -1801,7 +1896,7 @@ function showWorking(q){ const w = $('#qWork'); w.hidden = false; $('#showWork')
   q.explainStaves.forEach((e,i)=> whenVF(()=>drawStave(w.querySelector(`[data-work="${i}"]`), e.spec))); }
 function finishTest(){
   const total = run.i + (run.answered?1:0); if (!total) { backToTests(); return; }
-  const rec = { ts: Date.now(), mode: run.mode, topic: run.topic||null, sub: run.sub||null, score: run.score, total, planned: run.qs.length, byTopic: run.byTopic, bySub: run.bySub, byGrade: run.byGrade, level: run.level || S.settings.level || 'foundation', secs: Math.round((Date.now()-(run.t0||Date.now()))/1000) };
+  const rec = { ts: Date.now(), mode: run.mode, topic: run.topic||null, sub: run.sub||null, score: run.score, total, planned: run.qs.length, byTopic: run.byTopic, bySub: run.bySub, byGrade: run.byGrade, fast: run.fast||0, level: run.level || S.settings.level || 'foundation', secs: Math.round((Date.now()-(run.t0||Date.now()))/1000) };
   if (run.mode==='lesson') { rec.byTopic = {}; rec.bySub = {}; rec.byGrade = {}; }
   const finished = total >= Math.ceil(0.8*run.qs.length); const doneKey = {fix:'fix', review:'review', weak:'drill', mock:'drill', alto:'alto', g4paper:'g4', lesson:'lesson'}[run.mode];
   clearInterval(window.__mockClock);
@@ -1813,8 +1908,10 @@ function finishTest(){
   const bgr = rec.byGrade||{}; const gradeLine = run.mode==='g4paper' ? `<p><b>Grade 4 full paper</b> — all Grade 4 material. ${pct>=87?'Grade 4 is solid: well done.':pct>=75?'Nearly solid — read the explanations for the ones you missed.':'Some Grade 4 basics still slip — those cost easy marks in the Grade 5 exam too.'}</p>` : (bgr.G5 && bgr.G5.n) ? `<p class="small">Grade 4 questions: <b>${(bgr.G4||{r:0}).r}/${(bgr.G4||{n:0}).n}</b> · ★ Grade 5 questions: <b>${bgr.G5.r}/${bgr.G5.n}</b></p>` : '';
   const m75 = Math.round(75*rec.score/rec.total); const band = m75>=65?'Distinction':m75>=60?'Merit':m75>=50?'Pass':'below the pass mark';
   const mockLine = (run.mode==='mock' && rec.level==='exam' && finished) ? `<p><b>About ${m75}/75 on the ABRSM scale — ${band}</b> (pass 50, merit 60, distinction 65). An estimate: the real paper also has questions where you write notes yourself.</p>` : '';
-  const lessonLine = run.mode==='lesson' ? `<p><b>Masterclass ${finished?'complete':'stopped early'}.</b> ${finished?'The Fix-it and weak-spot drills will keep practising transposition with you. Reopen this lesson any time from the Mock Tests tab.':'Finish it another time — it will stay on your Today list.'}</p>` : '';
-  $('#doneBody').innerHTML = lessonLine + mockLine + gradeLine + `<p>${run.mode==='g4paper' ? '' : run.mode==='mock' ? (rec.level!=='exam' ? 'Foundation-level mock: a check that the Grade 3–4 base is there. It does not count towards the exam projection.' : pct>=87?'Distinction territory (65/75 = 87%).':pct>=80?'Merit territory (60/75 = 80%).':pct>=67?'Pass territory (50/75 = 67%) — keep pushing the weak targets.':'Below the pass line (67%). The sub-area scores tell you exactly where tomorrow’s 20 minutes go.') : 'Logged. Scores by sub-area update in Theory and Mock Tests.'}</p>${doneKey ? (finished ? '<p class="small">✓ Ticked off on today’s plan.</p>' : `<p class="small"><b>Stopped early (${total} of ${run.qs.length}).</b> Today’s item stays open — start it again and finish to tick it.</p>`) : ''}${weak.length?`<div><div class="eyebrow">Revise first</div><ul class="facts">${weak.map(([k,v])=>`<li>${esc(k)} — ${v.r}/${v.n}</li>`).join('')}</ul></div>`:''}`;
+  const stepN = run.mode==='lesson' ? (parseInt(String(rec.sub).replace('Step ',''),10)||1) : 0; const passed = run.mode==='lesson' && rec.total>=5 && rec.score>=4;
+  const lessonLine = run.mode==='lesson' ? (passed ? `<p><b>Step ${stepN} passed!</b> ${stepN<6 ? `Step ${stepN+1} unlocks now — do it today if you feel ready, or tomorrow.</p><p><button class="btn primary" data-start="lesson" data-startsub="Step ${stepN+1}">Continue to step ${stepN+1}</button>` : 'You have finished the whole masterclass. The drills will keep practising transposition with you.'}</p>` : `<p><b>Not yet — you need 4 of 5 to unlock the next step.</b> Read the explanations, then try step ${stepN} again (new questions each time).</p><p><button class="btn" data-start="lesson" data-startsub="Step ${stepN}">Try step ${stepN} again</button></p>`) : '';
+  const fastLine = (rec.fast||0) >= 3 && run.mode!=='lesson' ? `<p class="small"><b>⏱ ${rec.fast} answers took under 10 seconds.</b> Speed is not the goal — in the exam you have plenty of time, so check each answer.</p>` : '';
+  $('#doneBody').innerHTML = lessonLine + mockLine + fastLine + gradeLine + `<p>${run.mode==='g4paper' ? '' : run.mode==='mock' ? (rec.level!=='exam' ? 'Foundation-level mock: a check that the Grade 3–4 base is there. It does not count towards the exam projection.' : pct>=87?'Distinction territory (65/75 = 87%).':pct>=80?'Merit territory (60/75 = 80%).':pct>=67?'Pass territory (50/75 = 67%) — keep pushing the weak targets.':'Below the pass line (67%). The sub-area scores tell you exactly where tomorrow’s 20 minutes go.') : 'Logged. Scores by sub-area update in Theory and Mock Tests.'}</p>${doneKey ? (finished ? '<p class="small">✓ Ticked off on today’s plan.</p>' : `<p class="small"><b>Stopped early (${total} of ${run.qs.length}).</b> Today’s item stays open — start it again and finish to tick it.</p>`) : ''}${weak.length?`<div><div class="eyebrow">Revise first</div><ul class="facts">${weak.map(([k,v])=>`<li>${esc(k)} — ${v.r}/${v.n}</li>`).join('')}</ul></div>`:''}`;
   $('#testRun').hidden = true; $('#testDone').hidden = false; run = null; try { T.setLevel(S.settings.level||'foundation'); } catch(e){}
   if (doneKey && finished) markDone(doneKey, true, true); try { EV = evidence(); renderTestsHome(); renderTheory(); renderToday(); if (!db) renderLog(); } catch(e){}
 }
