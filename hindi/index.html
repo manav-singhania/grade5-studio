@@ -629,20 +629,18 @@ function initSync(){if(!SYNC.url){setStatus("Saving on this device only");return
   document.addEventListener("visibilitychange",()=>{if(!document.hidden){if(sess)push();else pull();}});}
 async function tryKey(k){SYNC.key=k.trim();const m=document.getElementById("keymsg");
   try{await rpc({op:"list",since:Date.now()+1e9});try{localStorage.setItem("hs:familyKey",JSON.stringify(SYNC.key));}catch(e){}initSync();renderToday();}
-  catch(e){SYNC.key="";if(m)m.textContent="That key was not accepted. Check it and try again.";}}
-function syncCard(){const gate=SYNC.url&&!SYNC.key;
+  catch(e){SYNC.key="";if(m)m.textContent=navigator.onLine===false?"You are offline. Connect to the internet and try again.":"That key was not accepted. Check it and try again.";}}
+function syncCard(){
   return `<section class="card stack">
     <div><h3>तुम्हारी राय · Your feedback</h3><p class="muted small">Tell us what was too easy, too hard, confusing or boring, or anything you want changed. Write in English or Hindi. Your parents and Claude read this.</p></div>
     <textarea id="cmt" style="min-height:90px" placeholder="Type your comment here…"></textarea>
     <div class="row"><button class="btn" id="cmtSend">भेजो · Send</button><span class="muted small" id="cmtMsg"></span></div>
     ${S.comments.length?`<div><h3>Sent</h3><ul class="plain small">${S.comments.slice(-3).reverse().map(c=>`<li><span class="muted">${esc(c.date)}:</span> ${esc(c.text)}</li>`).join("")}</ul></div>`:""}
   </section>
-  ${gate?`<section class="card stack"><h3>Family key</h3><p class="small muted">Enter the family key once on this device so progress syncs between laptop and phone. It is the same key as Grade 5 Studio.</p>
-    <div class="row"><input type="text" id="keyIn" autocomplete="off" placeholder="family key" style="flex:1 1 200px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit"><button class="btn" id="keyGo">Connect</button></div><p class="small muted" id="keymsg"></p></section>`:""}
   <p class="muted small" id="sync">${esc(SYNC.status)}</p>`;}
 function bindSyncCard(){const b=document.getElementById("cmtSend");if(b)b.onclick=()=>{const t=document.getElementById("cmt"),v=t.value.trim();if(v.length<2){document.getElementById("cmtMsg").textContent="Write something first.";return;}
     S.comments.push({ts:Date.now(),date:today(),day:nextDay()||UNIT.days,text:v.slice(0,2000)});save();renderToday();const m=document.getElementById("cmtMsg");if(m)m.textContent="Sent. Thank you!";};
-  const g=document.getElementById("keyGo");if(g)g.onclick=()=>{const v=document.getElementById("keyIn").value;if(v.trim())tryKey(v);};}
+}
 
 /* ============ VIEWS ============ */
 const app=document.getElementById("app");
@@ -654,7 +652,13 @@ function render(){const t=tab();document.querySelectorAll("nav.tabs a").forEach(
   renderWords();}
 addEventListener("hashchange",render);
 
-function renderToday(){const nd=nextDay();if(!sel)sel=nd||UNIT.days;const p=PLAN[sel-1];const done=S.days[sel];const st=streak();
+function renderGate(){app.innerHTML=`<section class="card stack" style="border:2px solid var(--accent)">
+    <div><h3>पहले जुड़ो · Connect first</h3><h1>Family key</h1><p class="muted">Enter the family key once on this device. It is the same key you use for Grade 5 Studio. After that your progress follows you between your laptop and phone.</p></div>
+    <div class="row"><input type="text" id="keyIn" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="family key" style="flex:1 1 200px;padding:12px;border:2px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit"><button class="btn primary" id="keyGo">Connect</button></div>
+    <p class="small muted" id="keymsg">Don't have it? Ask a parent.</p></section>`;
+  const go=()=>{const v=document.getElementById("keyIn").value;if(v.trim())tryKey(v);};
+  document.getElementById("keyGo").onclick=go;document.getElementById("keyIn").addEventListener("keydown",e=>{if(e.key==="Enter")go();});}
+function renderToday(){if(SYNC.url&&!SYNC.key)return renderGate();const nd=nextDay();if(!sel)sel=nd||UNIT.days;const p=PLAN[sel-1];const done=S.days[sel];const st=streak();
   const resume=S.cur&&S.cur.day===sel&&S.cur.i>0;
   const mins=planLines(sel).reduce((s,l)=>s+parseInt(l[2]),0);
   const A=S.assess,aResume=S.cur&&S.cur.day==="A"&&S.cur.i>0;
