@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Hindi Studio monitor</title>
+<script src="../config.js"></script>
+<style>
+:root{--paper:#f3f4fb;--card:#fff;--ink:#1b1c3a;--muted:#5b5e80;--line:#d9dcef;--accent:#f0a020;--accent-ink:#5c3a00;--good:#0f7a64;--bad:#bf2f4a;--soft:#e9ebf8}
+@media (prefers-color-scheme:dark){:root{color-scheme:dark;--paper:#13142a;--card:#1d1f3f;--ink:#eceefb;--muted:#a3a7c9;--line:#33365f;--accent:#f5a524;--accent-ink:#2a1a00;--good:#45c9a8;--bad:#ff8497;--soft:#272a52}}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 system-ui,"Noto Sans Devanagari","Nirmala UI",sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:16px 16px 64px;display:flex;flex-direction:column;gap:16px}
+h1{font-size:26px;margin:0}h3{margin:0 0 8px;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.muted{color:var(--muted)}.small{font-size:14px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.tile{background:var(--soft);border-radius:12px;padding:12px}.tile b{display:block;font-size:24px;font-variant-numeric:tabular-nums}
+.btn{font:inherit;font-weight:600;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:9px 16px;border-radius:10px;cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+input{font:inherit;padding:9px 12px;border:2px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);min-width:240px}
+.skill{display:grid;grid-template-columns:1fr auto;gap:2px 12px;margin-bottom:10px}.bar{grid-column:1/-1;height:8px;background:var(--soft);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}.bar.good i{background:var(--good)}
+table{width:100%;border-collapse:collapse;font-size:14px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.scroll{overflow-x:auto}pre{white-space:pre-wrap;word-break:break-word;font:14px/1.6 ui-monospace,Menlo,Consolas,"Noto Sans Devanagari",monospace;margin:0;max-height:420px;overflow:auto;background:var(--soft);border-radius:10px;padding:12px}
+.w{border-left:4px solid var(--accent);padding:4px 12px;margin:0 0 12px}.ok{color:var(--good)}.no{color:var(--bad)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="row" style="justify-content:space-between"><h1>Hindi Studio monitor</h1><span class="muted small" id="status"></span></div>
+  <div class="card" id="gate">
+    <h3>Parent key</h3>
+    <div class="row"><input type="text" id="keyIn" autocomplete="off" placeholder="parent key"><button class="btn primary" id="keyGo">Open</button></div>
+    <p class="small muted" id="gateMsg">This page opens only with the parent key (the same one as the Grade 5 Studio monitor). The family key does not work here.</p>
+  </div>
+  <div id="main" hidden style="display:none;flex-direction:column;gap:16px"></div>
+</div>
+<script>
+const URLS=(typeof G5_SYNC_URL!=="undefined"?G5_SYNC_URL:"");let KEYV="",DOCV=null;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?"":s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const lsJ=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+const SK={vocab:"Vocabulary",grammar:"Grammar",accuracy:"Sentence accuracy",reading:"Reading",listening:"Listening",writing:"Writing"};
+async function rpc(body){const r=await fetch(URLS,{method:"POST",body:JSON.stringify(Object.assign({key:KEYV},body))});const j=await r.json();if(!j.ok)throw new Error(j.error||"sync error");return j;}
+function bar(k,v){const p=v[1]?Math.round(100*v[0]/v[1]):0;return k==="writing"?`<div class="skill"><span><b>${SK[k]}</b></span><span>${v[0]} pieces</span></div>`:`<div class="skill"><span><b>${SK[k]||k}</b></span><span>${v[0]} / ${v[1]} · ${p}%</span><div class="bar ${p>=80?"good":""}"><i style="width:${p}%"></i></div></div>`;}
+function render(){const m=$("main"),d=DOCV;
+  if(!d){m.innerHTML=`<div class="card"><h3>No data yet</h3><p>Nothing has synced from the app yet. It appears here after the level check or the first session is finished on a device that has the family key.</p></div>`;return;}
+  const log=d.log||[],secs=log.reduce((s,l)=>s+(l.secs||0),0),a=d.assess,last=log.length?log[log.length-1].date:"none";
+  const pct=sc=>{let c=0,t=0;for(const k in sc){if(k==="writing")continue;c+=sc[k][0];t+=sc[k][1];}return t?Math.round(100*c/t):0;};
+  m.innerHTML=`
+  <div class="card"><div class="tiles">
+    <div class="tile"><b>${Object.keys(d.days||{}).length} / 14</b>Unit 1 days done</div>
+    <div class="tile"><b>${log.length}</b>sessions</div>
+    <div class="tile"><b>${Math.round(secs/60)}</b>minutes in total</div>
+    <div class="tile"><b>${d.streak||0}</b>day streak</div>
+    <div class="tile"><b>${esc(last)}</b>last session</div>
+    <div class="tile"><b>${a?pct(a.sc)+"%":"not done"}</b>level check</div></div>
+    <p class="small muted" style="margin:12px 0 0">Last sync from the app: ${d.pushed?new Date(d.pushed).toLocaleString("en-GB"):"unknown"}</p></div>
+  ${a?`<div class="card"><h3>Level check · ${esc(a.date)} · ${Math.max(1,Math.round(a.secs/60))} min</h3>
+    ${Object.keys(a.sc).map(k=>bar(k,a.sc[k])).join("")}
+    <p class="small">By difficulty: ${Object.keys(a.lv||{}).sort().map(k=>"level "+k+": "+a.lv[k][0]+"/"+a.lv[k][1]).join(" · ")}</p>
+    <div class="scroll"><table><thead><tr><th>Item</th><th>Skill</th><th>Level</th><th>Result</th><th>His choice</th></tr></thead><tbody>
+    ${(a.ans||[]).map(x=>`<tr><td>${esc(x[0])}</td><td>${esc(SK[x[2]]||x[2])}</td><td>${x[1]}</td><td class="${x[3]?"ok":"no"}">${x[3]?"right":x[4]==="not sure"?"not sure":"wrong"}</td><td>${x[3]?"":esc(x[4])}</td></tr>`).join("")}</tbody></table></div></div>`:""}
+  <div class="card"><h3>Skills from daily sessions</h3>${Object.keys(d.skills||{}).length?Object.keys(SK).filter(k=>d.skills[k]).map(k=>bar(k,d.skills[k])).join(""):`<p class="muted">No daily session finished yet.</p>`}</div>
+  <div class="card"><h3>Sessions</h3>${log.length?`<div class="scroll"><table><thead><tr><th>Day</th><th>Date</th><th>Min</th><th>Score</th><th>Detail</th><th>Help used</th></tr></thead><tbody>
+    ${log.slice().reverse().map(l=>`<tr><td>${l.day}</td><td>${esc(l.date)}</td><td>${Math.max(1,Math.round((l.secs||0)/60))}</td><td>${pct(l.sc)}%</td><td>${Object.keys(l.sc).map(k=>(SK[k]||k)+" "+l.sc[k][0]+"/"+l.sc[k][1]).join(", ")}</td><td>${(l.enHelp?"English help "+l.enHelp+"x ":"")+(l.readInstead?"read listening text "+l.readInstead+"x":"")}</td></tr>`).join("")}</tbody></table></div>`:`<p class="muted">None yet.</p>`}</div>
+  <div class="card"><h3>His comments</h3>${(d.comments||[]).length?(d.comments).slice().reverse().map(c=>`<p class="w"><span class="muted small">${esc(c.date)} · day ${c.day}</span><br>${esc(c.text)}</p>`).join(""):`<p class="muted">No comments yet.</p>`}</div>
+  <div class="card"><h3>Writing</h3>${(d.writing||[]).length?(d.writing).slice().reverse().map(w=>`<div class="w"><span class="muted small">Day ${w.day} · ${esc(w.kind)} · ${esc(w.date)} · self-check ${esc(w.checks)}${w.words?" · "+w.words+" words":""}${w.paper?" · written on paper":""}</span><br><span class="small muted">${esc(w.prompt)}</span><br>${w.text?esc(w.text):"<i>(no typed answer)</i>"}</div>`).join(""):`<p class="muted">Nothing written yet.</p>`}</div>
+  <div class="card"><h3>Full report for Claude</h3><p class="small muted">Copy this and paste it into a chat with Claude to get the writing marked and the plan adjusted.</p>
+    <div class="row" style="margin-bottom:10px"><button class="btn primary" id="copy">Copy report</button><span class="small muted" id="copied"></span></div><pre id="rep">${esc(d.report||"(no report yet)")}</pre></div>`;
+  $("copy").onclick=()=>{try{navigator.clipboard.writeText(d.report||"").then(()=>{$("copied").textContent="Copied.";},()=>{$("copied").textContent="Select the text below and copy it.";});}catch(e){$("copied").textContent="Select the text below and copy it.";}};}
+async function pull(){try{const j=await rpc({op:"list",since:0});DOCV=(j.docs||{})["hindi/main"]||null;render();$("status").textContent="Updated "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});}catch(e){$("status").textContent="Could not reach the sync service";}}
+async function connect(k){KEYV=String(k||"").trim();if(!URLS){$("gateMsg").textContent="Sync is not configured.";return;}
+  try{const j=await rpc({op:"whoami"});if(j.role!=="parent"){$("gateMsg").textContent="That is not the parent key.";KEYV="";return;}
+    try{localStorage.setItem("g5:parentKey",JSON.stringify(KEYV));}catch(e){}
+    $("gate").hidden=true;const m=$("main");m.hidden=false;m.style.display="flex";await pull();setInterval(pull,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)pull();});}
+  catch(e){$("gateMsg").textContent="That key was not accepted, or the sync service could not be reached.";KEYV="";}}
+$("keyGo").onclick=()=>connect($("keyIn").value);
+$("keyIn").addEventListener("keydown",e=>{if(e.key==="Enter")connect($("keyIn").value);});
+const saved=lsJ("g5:parentKey");if(saved)connect(saved);
+</script>
+</body>
+</html>
