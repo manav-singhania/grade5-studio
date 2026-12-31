@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script src="config.js"></script>
-<script>window.__G5_BUILD__='2026-12-30.0530';</script>
+<script>window.__G5_BUILD__='2026-12-31.1530';</script>
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -1059,7 +1059,7 @@ const T = (() => {
       explain:`${key}: key signature ${sigDesc(maj.sig)}${minor?` (find the relative major first: ${rel} minor → ${maj.name} major)`:''}; tonic triad ${rightTr.tones.map(noteName).join('–')}. The student wrote ${sigDesc(sigKey.sig)} and ${tr.tones.map(noteName).join('–')}. Two-step check every time: (1) count the sharps/flats for the key, (2) the triad's bottom note must be the key's tonic, with notes 1–3–5 all on lines or all in spaces.` };
   }
 
-  const GEN = { t1:[qKeySig,qKeySig,qKeySig,qMinorScale,qCircle,qMelodyKey,qEnharmKey,qAltoKeyTriad,qAltoCheck,qBuildMinor], t2:[qClefNote,qClefNote,qClefNote,qClefRewrite,qEnharmNote], t3:[qTimeSig,qTimeSig,qDivision,qNoteValue,qNoteValue,qRewrite], t4:[qChromatic,qChromaticError], t5:[qInterval,qInterval,qBuildInterval], t6:[qDegree], t7:[qChord,qChord,qCadence,qBuildChord], t8:[qTransposition,qTransCheck,qTransCheck], mic:[qMusicContext], t9:[qOrnament,qOrnament,qOrnamentWritten], t10:[qInstrument], t11:[qTerm,qTerm,qTerm,qSign,qSign] };
+  const GEN = { t1:[qKeySig,qKeySig,qKeySig,qMinorScale,qCircle,qMelodyKey,qEnharmKey,qAltoKeyTriad,qAltoCheck,qBuildMinor,qBuildMinor], t2:[qClefNote,qClefNote,qClefNote,qClefRewrite,qEnharmNote], t3:[qTimeSig,qTimeSig,qDivision,qNoteValue,qNoteValue,qRewrite], t4:[qChromatic,qChromaticError], t5:[qInterval,qBuildInterval], t6:[qDegree], t7:[qChord,qBuildChord,qCadence,qBuildChord], t8:[qTransposition,qTransCheck,qTransCheck], mic:[qMusicContext], t9:[qOrnament,qOrnament,qOrnamentWritten], t10:[qInstrument], t11:[qTerm,qTerm,qTerm,qSign,qSign] };
   const MOCK_MIX = { t3:4, t2:2, t8:2, t1:3, t4:1, t6:2, t5:4, t7:4, t11:2, t9:1, t10:1, mic:4 }; // 30 questions, weighted like ABRSM's 75-mark paper (26 Dec)
   function question(topic) { const q = pick(GEN[topic])(); q.id = topic + '-' + Math.random().toString(36).slice(2,8); return q; }
   function questionSub(topic, sub) { for (let i=0;i<40;i++) { const q = question(topic); if (!sub || q.sub === sub) return q; } return question(topic); }
@@ -1142,10 +1142,10 @@ const T = (() => {
       if (kind==='high') { if (topBars.length!==1) continue; answer = `Bar ${topBars[0]}`; options = ['Bar 1','Bar 2','Bar 3','Bar 4']; prompt = 'In which bar is the highest note of this extract?'; explain = `The highest note is ${noteName(all.find(x=>midi(x.n)===top).n)} in bar ${topBars[0]}. Scan every bar and compare the highest note in each.`; }
       if (kind==='count') { const di = pick([2,3,4,6]); const L = sc[di].letter; const c = all.filter(x=>x.n.letter===L).length; answer = String(c); options = uniq([c, c+1, Math.max(0,c-1), c+2].map(String)); if (options.length<4) options.push(String(c+3)); prompt = `How many times does the ${DEGREE_NAMES[di]} of ${maj.name} major appear in this extract?`; explain = `In ${maj.name} major the ${DEGREE_NAMES[di]} is ${noteName(sc[di])}. It appears ${c} time${c===1?'':'s'} (count every octave).`; }
       if (kind==='key') { const rel = REL_MINOR[maj.name]; const dom = majorScale(maj)[4]; const sub = majorScale(maj)[3]; answer = `${maj.name} major`; options = uniq([answer, `${rel} minor`, `${noteName(dom)} major`, `${noteName(sub)} major`]); prompt = 'Which key is this extract in?'; explain = `The key signature (${sigDesc(maj.sig)}) fits ${maj.name} major or ${rel} minor. The melody starts and ends on ${maj.name} and has no raised 7th of ${rel} minor, so it is ${maj.name} major.`; }
-      if (kind==='term') { answer = term[1]; options = shuffle(uniq([term[1], ...shuffle(TERMS.filter(t=>t!==term && !/French|German/.test(t[0]))).slice(0,3).map(t=>t[1])])); prompt = `What does the marking “${spec.title}” at the start mean?`; explain = `${term[0]} = ${term[1]}.`; }
+      if (kind==='term') { answer = term[1]; options = shuffle(uniq([term[1], ...uniq(shuffle(TERMS.slice(0,12).filter(t=>t[1]!==term[1] && !t[1].includes(term[1]) && !term[1].includes(t[1])).map(t=>t[1]))).slice(0,3)])); prompt = `What does the marking “${spec.title}” at the start mean?`; explain = `${term[0]} = ${term[1]}.`; }
       if (kind==='rhythm') { answer = 'Bar 3'; options = ['Bar 2','Bar 3','Bar 4','No other bar']; prompt = 'Which bar has exactly the same rhythm as bar 1?'; explain = 'Compare the note lengths only, not the pitches: bar 3 repeats the rhythm of bar 1.'; }
       if (kind==='dyn') { answer = MIC_DYN[dyn]; options = shuffle(Object.values(MIC_DYN)); prompt = `What does the dynamic “${dyn}” in bar 1 mean?`; explain = `${dyn} = ${MIC_DYN[dyn]}.`; }
-      if (new Set(options).size !== options.length || !options.includes(answer)) continue;
+      if (new Set(options).size !== options.length || options.length < 4 || !options.includes(answer)) continue;
       return { topic:'t11', sub:'Music in context', prompt, staves:[{caption:'Study this extract', spec}], options: kind==='high'||kind==='rhythm' ? options : shuffle(options), answer, explain };
     }
     return question('t11');
@@ -1265,6 +1265,58 @@ const T = (() => {
     return qs.concat([tag(qTransCheck(TC_INS[2])), tag(qTransCheck(TC_INS[3]))]);
   }
 
+  // ---------- 31 Dec: HARD MODE — near-miss options like ABRSM's (one accidental, one inversion, one shade of meaning apart) ----------
+  let HARD = false; const setHard = v => { HARD = !!v; };
+  const ACC_FROM = s => s.includes('𝄪')?2:s.includes('𝄫')?-2:s.includes('♯')?1:s.includes('♭')?-1:0;
+  const NOTE_RE = /^[A-G](♯|♭|𝄪|𝄫)?$/; const KEY_RE = /^([A-G](♯|♭)?) (major|minor)$/; const IV_RE = /^(major|minor|perfect|augmented|diminished) (unison|octave|\d+(st|nd|rd|th))$/;
+  const CHORD_RE = /^(I|II|IV|V)([abc]) \((tonic|supertonic|subdominant|dominant), (root position|1st inversion|2nd inversion)\)$/;
+  const ordinal = n => n===1?'unison':n===8?'octave':n+(n===2?'nd':n===3?'rd':'th'); const ivNum = s => s==='unison'?1:s==='octave'?8:parseInt(s,10);
+  const isPerfectNum = n => [1,4,5,8].includes(((n-1)%7)+1);
+  const MINORS = Object.values(REL_MINOR); const keyExists = (t,m) => m==='major' ? MAJORS.some(x=>x.name===t) : MINORS.includes(t);
+  const sigOf = (t,m) => { const maj = m==='major' ? MAJORS.find(x=>x.name===t) : MAJORS.find(x=>REL_MINOR[x.name]===t); return maj ? maj.sig : null; };
+  const TERM_CAT_STARTS = ['adagio','a tempo','crescendo (cresc.)','legato','vite (French)'].map(s=>TERMS.findIndex(t=>t[0]===s));
+  const termCat = i => { let c = 0; TERM_CAT_STARTS.forEach((s,k)=>{ if (s>=0 && i>=s) c = k; }); return c; };
+  const ORN_NEAR = {'upper mordent':['lower mordent','trill','turn'], 'lower mordent':['upper mordent','turn','trill'], 'turn':['upper mordent','lower mordent','trill'], 'trill':['upper mordent','turn','lower mordent'], 'appoggiatura':['acciaccatura','upper mordent','turn'], 'acciaccatura':['appoggiatura','lower mordent','upper mordent']};
+  function nearMisses(q){
+    const a = q.answer, sub = q.sub||'', out = [];
+    if (/Enharmonic|enharmonics|Chromatic scale spelling|Circle of 5ths|Music in context/.test(sub) || q.check || q.build || q.staves) return null;
+    if (NOTE_RE.test(a)) { const L = a[0], acc = ACC_FROM(a); const li = LETTERS.indexOf(L); const base = {letter:L, acc, oct:4};
+      [acc+1, acc-1].filter(x=>Math.abs(x)<=1).forEach(x=>out.push(L+ACC_TXT[String(x)]));
+      [1,-1].forEach(d=>{ const e = transNote(base, d, 0); if (Math.abs(e.acc)<=1 && e.acc!==0) out.push(noteName(e)); });
+      [1,-1].forEach(d=>out.push(LETTERS[(li+d+7)%7] + ACC_TXT[String(acc)]));
+      if (/clef/.test(sub)) [2,-2].forEach(d=>out.push(LETTERS[(li+d+7)%7] + ACC_TXT[String(acc)]));
+      return out; }
+    let m;
+    if ((m = a.match(KEY_RE))) { const t = m[1], mode = m[3]; const restrict = /which (major|minor) key/i.test(q.prompt) || /major key|minor key/i.test(q.prompt) || /Transpos/.test(sub); const sig = sigOf(t,mode);
+      const cand = [];
+      ['♯','♭',''].forEach(x=>{ const tt = t[0]+x; if (tt!==t && keyExists(tt,mode)) cand.push(tt+' '+mode); });
+      if (sig!=null) [sig+1, sig-1, -sig].forEach(sg=>{ const mj = MAJORS.find(x=>x.sig===sg); if (mj) cand.push(mode==='major' ? mj.name+' major' : REL_MINOR[mj.name]+' minor'); });
+      if (!restrict) { const maj = mode==='major' ? MAJORS.find(x=>x.name===t) : MAJORS.find(x=>REL_MINOR[x.name]===t); if (maj) cand.push(mode==='major' ? REL_MINOR[maj.name]+' minor' : maj.name+' major'); const other = mode==='major'?'minor':'major'; if (keyExists(t,other)) cand.push(t+' '+other); }
+      return cand; }
+    if ((m = a.match(IV_RE))) { const n = ivNum(m[2]); const quals = isPerfectNum(n) ? ['perfect','augmented','diminished'] : ['major','minor','augmented','diminished'];
+      if (n===1) return null; quals.filter(x=>x!==m[1]).forEach(x=>out.push(x+' '+ordinal(n)));
+      const enh = {augmented:[n+1,'diminished'], diminished:[n-1,'augmented'], minor:[n-1,'augmented'], major:[n+1,'diminished'], perfect:null}[m[1]];
+      if (enh && enh[0]>=2 && enh[0]<=15) out.push(enh[1]+' '+ordinal(enh[0]));
+      return out; }
+    if ((m = a.match(CHORD_RE))) { const NAMES = {I:'tonic',II:'supertonic',IV:'subdominant',V:'dominant'}, INV = {a:'root position',b:'1st inversion',c:'2nd inversion'}; const lab = (r,i)=>`${r}${i} (${NAMES[r]}, ${INV[i]})`;
+      ['a','b','c'].filter(i=>i!==m[2]).forEach(i=>out.push(lab(m[1],i))); ['I','II','IV','V'].filter(r=>r!==m[1]).forEach(r=>out.push(lab(r,m[2])));
+      return out; }
+    if (ORN_NEAR[a]) return ORN_NEAR[a].slice();
+    if (DEGREE_NAMES.includes(a)) { const i = DEGREE_NAMES.indexOf(a); return [DEGREE_NAMES[(i+1)%7], DEGREE_NAMES[(i+6)%7], ...DEGREE_NAMES.filter(x=>x!==a && /^sub|^super|median/.test(x))]; }
+    const ti = TERMS.findIndex(t=>t[1]===a && q.prompt.includes(t[0])); const tr = TERMS.findIndex(t=>t[0]===a && q.prompt.includes(t[1]));
+    if (ti>=0) { const c = termCat(ti); return TERMS.filter((t,i)=>i!==ti && termCat(i)===c && t[1]!==a && !t[1].includes(a) && !a.includes(t[1])).map(t=>t[1]); }
+    if (tr>=0) { const c = termCat(tr); const mean = TERMS[tr][1]; return TERMS.filter((t,i)=>i!==tr && termCat(i)===c && t[1]!==mean && !t[1].includes(mean) && !mean.includes(t[1])).map(t=>t[0]); }
+    return null;
+  }
+  function hardenQ(q){
+    if (!HARD || !q || !Array.isArray(q.options) || q.options.length < 3) return q;
+    const near = nearMisses(q); if (!near) return q;
+    const pool = uniq(shuffle(near)).filter(x => x && x!==q.answer && (!/𝄪|𝄫/.test(x) || /𝄪|𝄫/.test(q.answer)));
+    if (pool.length < 2) return q;
+    const keep = q.options.filter(o=>o!==q.answer && !pool.includes(o)); const wrong = pool.slice(0,3); while (wrong.length<3 && keep.length) wrong.push(keep.shift());
+    if (uniq(wrong).length<3) return q;
+    return Object.assign({}, q, { options: shuffle([q.answer, ...wrong]), hard:true });
+  }
   const SECTIONS = ['Rhythm','Pitch','Keys and Scales','Intervals','Chords','Terms, Signs and Instruments','Music in Context'];
   function sectionOf(q){ if (q.sub==='Music in context') return 'Music in Context'; return {t3:'Rhythm',t2:'Pitch',t8:'Pitch',t1:'Keys and Scales',t4:'Keys and Scales',t6:'Keys and Scales',t5:'Intervals',t7:'Chords',t9:'Terms, Signs and Instruments',t10:'Terms, Signs and Instruments',t11:'Terms, Signs and Instruments'}[q.topic] || 'Pitch'; }
   function buildTest(mode, topic, weights) {
@@ -1278,7 +1330,7 @@ const T = (() => {
     else if (mode === 'alto') { [qAltoNote,qAltoNote,qAltoNote,qAltoNote,qAltoKeyTriad,qAltoKeyTriad,qAltoKeyTriad,qAltoCheck,qAltoCheck,qAltoCheck].forEach(g=>slots.push({gen:g, fb:g})); }
     else if (mode === 'review') { const ts = (weights && Array.isArray(weights.__topics) && weights.__topics.length) ? weights.__topics : Object.keys(GEN); for (let i=0;i<10;i++){ const tp = pick(ts); slots.push({gen:()=>question(tp), fb:anyTopic}); } }
     else if (mode === 'weak') {
-      if (weights && Array.isArray(weights.__alloc) && weights.__alloc.length) { weights.__alloc.forEach(aa=>{ for (let i=0;i<aa.count;i++) slots.push({gen:()=>{ const bq = aa.strong && BUILD_BY_SUB[aa.sub] && Math.random()<0.7; const q = bq ? BUILD_BY_SUB[aa.sub]() : aa.sub ? questionSub(aa.topic, aa.sub) : question(aa.topic); if (aa.strong) q.keepSharp = true; return q; }, fb:()=>{ const q = question(aa.topic); if (aa.strong) q.keepSharp = true; return q; }}); }); }
+      if (weights && Array.isArray(weights.__alloc) && weights.__alloc.length) { weights.__alloc.forEach(aa=>{ for (let i=0;i<aa.count;i++) slots.push({gen:()=>{ const bq = aa.strong && BUILD_BY_SUB[aa.sub]; const q = bq ? BUILD_BY_SUB[aa.sub]() : aa.sub ? questionSub(aa.topic, aa.sub) : question(aa.topic); if (aa.strong) q.keepSharp = true; return q; }, fb:()=>{ const q = question(aa.topic); if (aa.strong) q.keepSharp = true; return q; }}); }); }
       else { const ws = Object.entries(weights||{}).filter(([k])=>k.indexOf('__')!==0).sort((a,b)=>a[1]-b[1]).slice(0,4).map(e=>e[0]); const ts = ws.length?ws:Object.keys(GEN); for (let i=0;i<12;i++){ const tp = ts[i%ts.length]; slots.push({gen:()=>question(tp), fb:()=>question(tp)}); } }
     }
     else { Object.entries(MOCK_MIX).forEach(([t,n])=>{ for (let i=0;i<n;i++) slots.push({gen:()=>question(t), fb:()=>question(t)}); }); }
@@ -1286,6 +1338,7 @@ const T = (() => {
     slots.forEach(s=>{ let q = s.gen(), sg = qsig(q), tries = 0;
       while (seen.has(sg) && tries++ < 30){ q = tries>18 ? anyTopic() : (tries>8 ? (s.fb||anyTopic)() : s.gen()); sg = qsig(q); }
       seen.add(sg); list.push(q); });
+    for (let i=0;i<list.length;i++) list[i] = hardenQ(list[i]);
     if (mode === 'g4paper') { for (let i=0;i<list.length;i++){ let k=0; while (gradeOf(list[i])!=='G4' && k++<20) list[i] = g4question(pick(Object.keys(G4_MIX))) || list[i]; } }
     if (mode === 'topic' || mode === 'sub') return list;
     if (mode === 'alto') { const a = list.slice(0,4), b = shuffle(list.slice(4)); return a.concat(b); }
@@ -1294,7 +1347,7 @@ const T = (() => {
   }
   function availableSubs(){ const map = {}; Object.keys(GEN).forEach(t=>{ const s = new Set(); for (let i=0;i<250;i++){ const q = question(t); s.add(q.sub||''); } map[t] = [...s]; }); return map; }
   const setLevel = l => { LEVEL = l === 'exam' ? 'exam' : 'foundation'; };
-  return { sectionOf, SECTIONS, gradeOf, gradeNote, question, questionSub, availableSubs, buildTest, setLevel, getLevel: () => LEVEL, MAJORS, REL_MINOR, majorScale, noteName, vfKey, sigDesc, TERMS, GEN, MOCK_MIX, DEGREE_NAMES, ROMAN, shuffle, pick };
+  return { setHard, isHard: () => HARD, nearMisses, hardenQ, sectionOf, SECTIONS, gradeOf, gradeNote, question, questionSub, availableSubs, buildTest, setLevel, getLevel: () => LEVEL, MAJORS, REL_MINOR, majorScale, noteName, vfKey, sigDesc, TERMS, GEN, MOCK_MIX, DEGREE_NAMES, ROMAN, shuffle, pick };
 })();
 
 </script>
@@ -1646,7 +1699,9 @@ function seenTopics(){ const s = TOPICS.filter(t=>topicScore(t.id).n>0).map(t=>t
 // Concentrated: the 3 weakest areas he has already met get 4+4+3 questions (enough to fix a misconception), brand-new areas get at most 2 slots, the rest 1 each.
 // 26 Dec revamp: about 80% of practice on weak areas, 20% on a rotating "keep-sharp" check of strong areas.
 // Strong = 6+ recent exam-level answers at 85%+. Keep-sharp picks the strong areas he has gone longest without seeing.
-function subStrength(){ const M = examSubStats(); const last = {}; tests.forEach(t=>{ Object.entries(t.bySub||{}).forEach(([k,v])=>{ if (v.n && (!last[k] || t.ts>last[k])) last[k]=t.ts; }); });
+// 31 Dec: strong status must be re-earned on hard-mode questions (6+ hard answers at 85%+, last 20 per sub)
+function hardSubStats(){ const M = {}; tests.slice().sort((a,b)=>b.ts-a.ts).forEach(t=>{ if (!t.hard) return; Object.entries(t.bySub||{}).forEach(([k,v])=>{ const e = M[k] = M[k] || {r:0,n:0}; if (e.n >= 20) return; e.r += v.r; e.n += v.n; }); }); return M; }
+function subStrength(){ const M = hardSubStats(); const last = {}; tests.forEach(t=>{ Object.entries(t.bySub||{}).forEach(([k,v])=>{ if (v.n && (!last[k] || t.ts>last[k])) last[k]=t.ts; }); });
   const strong = [], weak = []; weakBuckets().forEach(b=>{ if (!b.sub) { weak.push(b); return; } const e = M[b.sub]; const acc = e && e.n ? e.r/e.n : null; if (acc!=null && e.n>=6 && acc>=0.85) strong.push({...b, acc, last:last[b.sub]||0}); else weak.push({...b, acc}); });
   strong.sort((a,b)=>a.last-b.last); return {strong, weak}; }
 function smartAlloc(n, nStrong, spread){ const {strong, weak} = subStrength(); const nWeak = n - Math.min(nStrong, strong.length); const alloc = []; let used = 0;
@@ -1856,7 +1911,8 @@ function renderSettings(){ $('#sName').value = S.settings.name||''; $('#sTheory'
 let run = null;
 function startTest(mode, topic, sub){
   if (mode==='lesson' && !sub) sub = 'Step ' + Math.min(6, lessonStepNow());
-  const lvl = (mode==='fix' || mode==='lesson') ? 'exam' : mode==='g4paper' ? 'foundation' : (mode==='mock' && new Date().getDay()===6) ? 'exam' : (S.settings.level||'foundation'); // Fix-it targets come from exam-level evidence, so they are always drilled at exam level
+  const hardOn = S.settings.hard !== false && mode!=='lesson'; T.setHard(hardOn);
+  const lvl = (mode==='fix' || mode==='lesson' || (hardOn && mode!=='g4paper')) ? 'exam' : mode==='g4paper' ? 'foundation' : (mode==='mock' && new Date().getDay()===6) ? 'exam' : (S.settings.level||'foundation'); // Fix-it targets come from exam-level evidence, so they are always drilled at exam level
   T.setLevel(S.settings.level||'foundation'); const w = weakWeights(); if (sub) w.__sub = sub; if (mode==='lesson') w.__step = parseInt(String(sub).replace('Step ',''),10) || 1; if (mode==='weak') w.__alloc = smartAlloc(16, 3, false); if (mode==='review') w.__alloc = smartAlloc(10, 3, true);
   T.setLevel(lvl); const qs = T.buildTest(mode==='fix' ? 'sub' : mode==='review' ? 'weak' : mode, topic, w); if (mode==='fix') qs.splice(PLANNED_Q.fix);
   run = { mode, topic, sub, qs, i:0, score:0, byTopic:{}, bySub:{}, byGrade:{}, answered:false, level: lvl, t0: Date.now(), quitArmed:false };
@@ -1865,7 +1921,7 @@ function startTest(mode, topic, sub){
   clearInterval(window.__mockClock); const clk = $('#runClock'); if (clk) { clk.hidden = !(mode==='mock' || mode==='g4paper'); clk.textContent = '0:00'; }
   if (mode==='mock' || mode==='g4paper') window.__mockClock = setInterval(()=>{ if (!run) { clearInterval(window.__mockClock); return; } const s = Math.floor((Date.now()-run.t0)/1000); const c = $('#runClock'); if (c) c.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }, 1000);
   $('#testHome').hidden = true; $('#testDone').hidden = true; $('#testRun').hidden = false;
-  $('#runLabel').textContent = (lvl==='exam' ? 'Exam level · ' : 'Foundation level · ') + (mode==='lesson' ? 'Transposition masterclass · ' + sub + ' of 6' : mode==='fix' ? 'Fix-it: ' + sub : mode==='alto' ? 'Alto clef check' : mode==='g4paper' ? 'Grade 4 full paper' : mode==='mock' ? (lvl==='exam' ? 'Grade 5 full mock' : 'Full mock') : mode==='weak' ? 'Weak-spot drill' : mode==='review' ? 'Mixed recall' : mode==='quick' ? 'Sync check' : mode==='sub' ? sub : 'Topic drill: ' + TOPICS.find(t=>t.id===topic).name);
+  $('#runLabel').textContent = (lvl==='exam' ? 'Exam level · ' : 'Foundation level · ') + (hardOn ? 'Hard · ' : '') + (mode==='lesson' ? 'Transposition masterclass · ' + sub + ' of 6' : mode==='fix' ? 'Fix-it: ' + sub : mode==='alto' ? 'Alto clef check' : mode==='g4paper' ? 'Grade 4 full paper' : mode==='mock' ? (lvl==='exam' ? 'Grade 5 full mock' : 'Full mock') : mode==='weak' ? 'Weak-spot drill' : mode==='review' ? 'Mixed recall' : mode==='quick' ? 'Sync check' : mode==='sub' ? sub : 'Topic drill: ' + TOPICS.find(t=>t.id===topic).name);
   showQ();
 }
 function showQ(){
@@ -1896,7 +1952,7 @@ function showWorking(q){ const w = $('#qWork'); w.hidden = false; $('#showWork')
   q.explainStaves.forEach((e,i)=> whenVF(()=>drawStave(w.querySelector(`[data-work="${i}"]`), e.spec))); }
 function finishTest(){
   const total = run.i + (run.answered?1:0); if (!total) { backToTests(); return; }
-  const rec = { ts: Date.now(), mode: run.mode, topic: run.topic||null, sub: run.sub||null, score: run.score, total, planned: run.qs.length, byTopic: run.byTopic, bySub: run.bySub, byGrade: run.byGrade, fast: run.fast||0, level: run.level || S.settings.level || 'foundation', secs: Math.round((Date.now()-(run.t0||Date.now()))/1000) };
+  const rec = { ts: Date.now(), mode: run.mode, topic: run.topic||null, sub: run.sub||null, score: run.score, total, planned: run.qs.length, byTopic: run.byTopic, bySub: run.bySub, byGrade: run.byGrade, fast: run.fast||0, hard: (()=>{ try { return T.isHard(); } catch(e){ return false; } })(), level: run.level || S.settings.level || 'foundation', secs: Math.round((Date.now()-(run.t0||Date.now()))/1000) };
   if (run.mode==='lesson') { rec.byTopic = {}; rec.bySub = {}; rec.byGrade = {}; }
   const finished = total >= Math.ceil(0.8*run.qs.length); const doneKey = {fix:'fix', review:'review', weak:'drill', mock:'drill', alto:'alto', g4paper:'g4', lesson:'lesson'}[run.mode];
   clearInterval(window.__mockClock);
