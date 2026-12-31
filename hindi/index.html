@@ -72,6 +72,7 @@ ol.plan b{font-weight:600}
 .fb{border-left:4px solid var(--good);padding:6px 12px;font-size:16px}
 .fb.no{border-color:var(--bad)}
 .fb b{display:block}
+input.line{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--ink);font:400 19px/1.5 var(--body)}
 .enl{display:block;color:var(--muted);font-size:15px;font-weight:400;line-height:1.45;margin-top:2px}
 .opts button.unsure{border-style:dashed;color:var(--muted);font-size:16px}
 .words{display:flex;flex-direction:column;gap:10px}
@@ -518,10 +519,78 @@ function finishAssess(){const c=S.cur;S.assess={date:today(),secs:c.secs,sc:c.sc
     <div><button class="btn primary" id="home">दिन 1 पर चलो · Go to day 1</button></div></section>`;
   document.getElementById("home").onclick=()=>{location.hash="#today";renderToday();};scrollTo(0,0);}
 
+/* ============ HARDER BANK (added after the level check: 94%, so easy drills were replaced) ============ */
+const WRONGW="इस वाक्य में कौन-सा शब्द गलत है?";
+const H=[
+[FILL,"पिताजी ने नई गाड़ी ___।",["खरीदी","खरीदा","खरीदे"],"With ने the verb follows the object. गाड़ी is feminine: खरीदी."],
+[WRONGW,"मेरी माँ ने खाना बनाई।",["बनाई","मेरी","खाना"],"खाना is masculine, so with ने it must be बनाया."],
+[FILL,"शिक्षिका ने बच्चों को ___।",["बुलाया","बुलाई","बुलाए"],"When the object takes को, the verb stays masculine singular: बुलाया."],
+[FILL,"मुझे दो किताबें ___ हैं।",["खरीदनी","खरीदना","खरीदने"],"The -ना form agrees with the object. किताबें is feminine plural: खरीदनी हैं."],
+[FILL,"वह लड़का, ___ कल आया था, मेरा भाई है।",["जो","जिसे","जिसने"],"आना takes no ने, so the plain form जो is used."],
+[FILL,"जिस लड़की ___ यह चित्र बनाया, उसे इनाम मिला।",["ने","को","से"],"बनाया is a past action with an object, so the doer takes ने."],
+[WRONGW,"हमने कल एक अच्छा फ़िल्म देखी।",["अच्छा","हमने","देखी"],"फ़िल्म is feminine, so the adjective must be अच्छी."],
+[FILL,"मैं जल्दी उठा ___ बस न छूटे।",["ताकि","क्योंकि","इसलिए"],"ताकि = so that. It is followed by a wish form such as न छूटे."],
+[FILL,"यह पुल सौ साल पहले ___ था।",["बनाया गया","बनाई गई","बनाया गई"],"Passive: both parts agree with पुल (masculine): बनाया गया."],
+[FILL,"यह सड़क पिछले साल ___ थी।",["बनाई गई","बनाया गया","बनाए गए"],"Passive: सड़क is feminine, so बनाई गई."],
+[FILL,"अगर मैं समय पर ___, तो बस मिल जाती।",["पहुँचता","पहुँचूँगा","पहुँचा हूँ"],"For something that did not happen, both halves use the -ता form: पहुँचता … मिल जाती."],
+[WRONGW,"बच्चों ने सारे मिठाइयाँ खा लीं।",["सारे","बच्चों","लीं"],"मिठाइयाँ is feminine plural, so it must be सारी."],
+[FILL,"माँ चाहती हैं कि मैं डॉक्टर ___।",["बनूँ","बनता हूँ","बनूँगा"],"After चाहना कि use the wish form: बनूँ."],
+[FILL,"मेहनत ___ बिना सफलता नहीं मिलती।",["के","का","की"],"The fixed phrase is के बिना (without)."],
+[FILL,"उसे हिंदी बोलनी ___ है।",["आती","आता","आते"],"हिंदी is feminine, so बोलनी आती है."],
+[WRONGW,"मैंने अपनी दोस्त को एक पत्र लिखी।",["लिखी","अपनी","पत्र"],"पत्र is masculine, so with ने it must be लिखा."],
+[FILL,"बारिश होने ___ बावजूद मैच हुआ।",["के","का","की"],"The fixed phrase is के बावजूद (in spite of)."],
+[FILL,"जैसे ही घंटी ___, बच्चे बाहर भागे।",["बजी","बजा","बजे"],"घंटी is feminine: बजी."],
+[FILL,"दादाजी रोज़ सुबह सैर ___ जाते हैं।",["करने","करना","करते"],"Going in order to do something: -ने जाना, so सैर करने जाते हैं."],
+[WRONGW,"लड़कियाँ मैदान में खेल रहे हैं।",["रहे","लड़कियाँ","मैदान"],"लड़कियाँ is feminine plural, so it must be खेल रही हैं."],
+[FILL,"मुझे लगता है ___ वह सच बोल रहा है।",["कि","की","के"],"कि = that (joins two clauses). की shows possession."],
+[FILL,"यह वही किताब है ___ मैंने कल पढ़ी थी।",["जो","जिसने","जिसका"],"The book is what was read, so plain जो. जिसने would make the book the reader."],
+[FILL,"हमें बड़ों का आदर ___ चाहिए।",["करना","करनी","करने"],"आदर is masculine, so करना चाहिए."],
+[WRONGW,"उसने मुझे एक कहानी सुनाया।",["सुनाया","उसने","कहानी"],"कहानी is feminine, so with ने it must be सुनाई."],
+[FILL,"न मैंने चाय पी ___ कॉफ़ी।",["न","या","और"],"Neither … nor is न … न."],
+[FILL,"जितनी मेहनत करोगे, ___ ही अच्छा फल मिलेगा।",["उतना","इतना","कितना"],"जितना pairs with उतना (as much … that much)."],
+[FILL,"पुलिस ने चोर को ___।",["पकड़ लिया","पकड़ ली","पकड़ लिए"],"The object has को, so the verb stays masculine singular: पकड़ लिया."],
+[WRONGW,"इस कमरा में बहुत गर्मी है।",["कमरा","इस","गर्मी"],"Before में the noun changes form: कमरे."],
+[FILL,"काश मैं भी तुम्हारे साथ ___!",["चल पाता","चलूँगा","चलता हूँ"],"A wish that cannot come true takes the -ता form: चल पाता."],
+[FILL,"रिपोर्ट कल तक जमा ___ जानी चाहिए।",["की","किया","किए"],"रिपोर्ट is feminine, so जमा की जानी चाहिए."],
+[FILL,"मैंने उसे बहुत समझाया, ___ वह नहीं माना।",["फिर भी","इसलिए","क्योंकि"],"फिर भी = even so. The second half goes against the first."],
+[WRONGW,"कक्षा में बीस लड़का बैठे हैं।",["लड़का","बीस","बैठे"],"After बीस the noun must be plural: लड़के."]
+];
+H.forEach((h,i)=>{Q["h"+(i+1)]={skill:"accuracy",p:h[0],sent:h[1],o:h[2],a:0,why:h[3]};});
+EN[WRONGW]="Which word in this sentence is wrong?";
+// extra inference question + one short-answer question per reading text
+const RX={
+r1:{q:["दादी की बात सुनने के बाद तारा की भावना कैसे बदली?",["उसे अपने नाम पर गर्व होने लगा।","वह दादी से नाराज़ हो गई।","उसे अपना नाम और भी साधारण लगने लगा।"]],sa:["तारा का जन्म दिन के किस समय हुआ था?","रात को"]},
+r2:{q:["इस पाठ में ‘झिझक’ का क्या अर्थ है?",["बोलने में हिचकिचाहट","बहुत गुस्सा","ज़ोर की हँसी"]],sa:["नानी को कौन-सी भाषा नहीं आती थी?","अंग्रेज़ी"]},
+r3:{q:["अंतिम वाक्य के अनुसार बाजाऊ लोगों के लिए समुद्र क्या है?",["कमाई का साधन भी और उनका घर भी","एक खतरनाक जगह","केवल घूमने की जगह"]],sa:["बाजाऊ लोग गहरे पानी में गोता क्यों लगाते हैं?","मछली पकड़ने के लिए"]},
+r4:{q:["दादाजी नई घड़ी क्यों नहीं लेना चाहते?",["क्योंकि पुरानी घड़ी से परिवार की कहानी जुड़ी है।","क्योंकि नई घड़ियाँ बहुत महँगी हैं।","क्योंकि उन्हें समय देखने की ज़रूरत नहीं है।"]],sa:["दादाजी इस घड़ी के साथ रोज़ क्या करते हैं?","उसे साफ़ करते हैं"]},
+r5:{q:["लोग ‘पोंगलो पोंगल!’ कब पुकारते हैं?",["जब दूध उफनकर बर्तन से बाहर गिरता है","जब रंगोली पूरी हो जाती है","जब सूरज डूबता है"]],sa:["दूध और चावल किस बर्तन में उबाले जाते हैं?","मिट्टी के नए बर्तन में"]},
+r6:{q:["‘हर लकड़ी की आवाज़ अलग होती है’ से क्या पता चलता है?",["ढोलक बनाते समय ध्यान से सुनना ज़रूरी है।","रहीम चाचा को कम सुनाई देता है।","सारी ढोलकें एक जैसी होती हैं।"]],sa:["रहीम चाचा कितने साल से ढोलक बना रहे हैं?","तीस साल से"]},
+r7:{q:["जुगनुओं को देखकर लेखक को कैसा लगा?",["वह हैरान और खुश था।","वह डर गया।","उसे कोई फ़र्क नहीं पड़ा।"]],sa:["जुगनू किस पेड़ के पास दिखे?","आम के पेड़ के पास"]},
+r8:{q:["लेखक के अनुसार असली पहचान क्या है?",["नाम और रोल नंबर से आगे की बातें","केवल नाम और कक्षा","स्कूल का पहचान-पत्र"]],sa:["विद्यार्थियों को कार्ड के पीछे कितनी बातें लिखनी हैं?","तीन"]}
+};
+Object.assign(EN,{
+"दादी की बात सुनने के बाद तारा की भावना कैसे बदली?":"How did Tara's feelings change after hearing her grandmother?",
+"तारा का जन्म दिन के किस समय हुआ था?":"At what time of day was Tara born?",
+"इस पाठ में ‘झिझक’ का क्या अर्थ है?":"What does ‘झिझक’ mean in this text?",
+"नानी को कौन-सी भाषा नहीं आती थी?":"Which language did his grandmother not know?",
+"अंतिम वाक्य के अनुसार बाजाऊ लोगों के लिए समुद्र क्या है?":"According to the last sentence, what is the sea to the Bajau?",
+"बाजाऊ लोग गहरे पानी में गोता क्यों लगाते हैं?":"Why do the Bajau dive into deep water?",
+"दादाजी नई घड़ी क्यों नहीं लेना चाहते?":"Why doesn't Grandpa want a new watch?",
+"दादाजी इस घड़ी के साथ रोज़ क्या करते हैं?":"What does Grandpa do with this watch every day?",
+"लोग ‘पोंगलो पोंगल!’ कब पुकारते हैं?":"When do people call out ‘Pongalo Pongal!’?",
+"दूध और चावल किस बर्तन में उबाले जाते हैं?":"In what kind of pot are the milk and rice boiled?",
+"‘हर लकड़ी की आवाज़ अलग होती है’ से क्या पता चलता है?":"What does ‘every piece of wood sounds different’ tell us?",
+"रहीम चाचा कितने साल से ढोलक बना रहे हैं?":"For how many years has Rahim Chacha been making dholaks?",
+"जुगनुओं को देखकर लेखक को कैसा लगा?":"How did the writer feel on seeing the fireflies?",
+"जुगनू किस पेड़ के पास दिखे?":"Near which tree did the fireflies appear?",
+"लेखक के अनुसार असली पहचान क्या है?":"According to the writer, what is real identity?",
+"विद्यार्थियों को कार्ड के पीछे कितनी बातें लिखनी हैं?":"How many things must students write on the back of the card?"
+});
+
 /* ============ STATE ============ */
 const KEY="hindiStudio.v1";
 let hadLocal=false;
-let S={v:1,days:{},skills:{},words:{},missed:{},writing:[],cur:null,log:[],comments:[]};
+let S={v:1,days:{},skills:{},words:{},missed:{},writing:[],cur:null,log:[],comments:[],parts:{},planNotes:{}};
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1){S=Object.assign(S,j);hadLocal=true;}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}schedulePush();}
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
@@ -549,45 +618,54 @@ function vocabQ(i,form,r){const v=VOCAB[i];const others=VOCAB.map((x,k)=>k).filt
 function learnedBefore(day){let a=[];for(let d=0;d<day-1;d++)if(PLAN[d].vocab)a=a.concat(PLAN[d].vocab);return a;}
 function weakest(list,n,r){return shuffle(list,r).sort((x,y)=>ratio(x)-ratio(y)).slice(0,n);}
 function ratio(i){const w=S.words[i];return w&&w[1]?w[0]/w[1]:0.5;}
-function seenBank(day){let a=[];for(let d=0;d<day-1;d++){const p=PLAN[d];(p.noun||[]).forEach(x=>a.push(x));(p.fix||[]).forEach(x=>a.push("f"+x));(p.extra||[]).forEach(x=>a.push(x));}return a;}
+function seenBank(day){let a=[];for(let d=0;d<day-1;d++){const p=PLAN[d];(p.noun||[]).forEach(x=>a.push(x));(p.fix||[]).forEach(x=>a.push((p.type==="core"?"h":"f")+x));(p.extra||[]).forEach(x=>a.push(x));}return a;}
 function reviewItems(day,n,r){const seen=seenBank(day);const miss=seen.filter(x=>S.missed[x]);const rest=shuffle(seen.filter(x=>!S.missed[x]),r);return shuffle(miss,r).concat(rest).slice(0,n);}
 
-function buildSteps(day){const p=PLAN[day-1];const r=rng(day*7919+13);const steps=[];const prev=learnedBefore(day);
-  if(p.type==="core"){
+function buildSteps(day,part){const p=PLAN[day-1];const A=part!=="B";const r=rng(day*7919+13+(A?0:101));const steps=[];const prev=learnedBefore(day);
+  if(p.type==="core"&&A){
     steps.push({t:"words",idx:p.vocab});
     p.vocab.forEach((i,k)=>steps.push(vocabQ(i,k%2?2:0,r)));
     weakest(prev,2,r).forEach(i=>steps.push(vocabQ(i,1,r)));
     (p.extra||[]).forEach(id=>steps.push(fromBank(id,r)));
     p.noun.forEach(id=>steps.push(fromBank(id,r)));
-    p.fix.forEach(n=>steps.push(fromBank("f"+n,r)));
-    const rd=READ[p.read];
-    rd.q.forEach((q,k)=>{const o=shuffle(q[1],r);steps.push(mk("reading","पठन · Reading",q[0],o,o.indexOf(q[1][0]),"",{ctx:{kind:"read",title:rd.title,text:rd.text},first:k===0}));});
+    p.fix.forEach(n=>steps.push(fromBank("h"+n,r)));
+  }
+  if(p.type==="core"&&!A){
+    const rd=READ[p.read],ctx={kind:"read",title:rd.title,text:rd.text};
+    rd.q.concat([RX[p.read].q]).forEach((q,k)=>{const o=shuffle(q[1],r);steps.push(mk("reading","पठन · Reading",q[0],o,o.indexOf(q[1][0]),"",{ctx,first:k===0}));});
+    steps.push({t:"sa",skill:"reading",prompt:RX[p.read].sa[0],model:RX[p.read].sa[1],ctx});
     steps.push({t:"micro",id:p.write});
   }
-  if(p.type==="listen"){
+  if(p.type==="listen"&&A){
     weakest(prev,5,r).forEach((i,k)=>steps.push(vocabQ(i,k%2?1:2,r)));
-    p.clips.forEach(id=>{const c=LISTEN[id];c.q.forEach((q,k)=>{const o=shuffle(q[1],r);steps.push(mk("listening","श्रवण · Listening",q[0],o,o.indexOf(q[1][0]),"",{ctx:{kind:"listen",id,intro:c.intro,text:c.text},first:k===0}));});});
     (p.noun||[]).forEach(id=>steps.push(fromBank(id,r)));
     (p.fix||[]).forEach(n=>steps.push(fromBank("f"+n,r)));
-    reviewItems(day,3,r).forEach(id=>steps.push(fromBank(id,r)));
+    reviewItems(day,5,r).forEach(id=>steps.push(fromBank(id,r)));
   }
-  if(p.type==="write"){
+  if(p.type==="listen"&&!A){
+    p.clips.forEach(id=>{const c=LISTEN[id];c.q.forEach((q,k)=>{const o=shuffle(q[1],r);steps.push(mk("listening","श्रवण · Listening",q[0],o,o.indexOf(q[1][0]),"",{ctx:{kind:"listen",id,intro:c.intro,text:c.text},first:k===0}));});});
+  }
+  if(p.type==="write"&&A){
     weakest(prev,5,r).forEach((i,k)=>steps.push(vocabQ(i,k%2?2:1,r)));
-    reviewItems(day,3,r).forEach(id=>steps.push(fromBank(id,r)));
-    steps.push({t:"big",id:p.big});
+    reviewItems(day,4,r).forEach(id=>steps.push(fromBank(id,r)));
+    steps.push({t:"plan",id:p.big});
   }
-  if(p.type==="mock"){
+  if(p.type==="write"&&!A)steps.push({t:"big",id:p.big});
+  if(p.type==="mock"&&A){
     const m=MATCH[p.match];
     m.q.forEach((q,k)=>steps.push(mk("reading","पठन · Reading: matching",q[0],["A","B","C","D"],q[1],m.parts[q[1]][1]+" ("+m.parts[q[1]][0]+")",{ctx:{kind:"match",title:m.title,intro:m.intro,parts:m.parts},first:k===0,inline:true})));
+  }
+  if(p.type==="mock"&&!A){
     weakest(prev,6,r).forEach((i,k)=>steps.push(vocabQ(i,[1,2,0][k%3],r)));
     reviewItems(day,8,r).forEach(id=>steps.push(fromBank(id,r)));
   }
   return steps;}
-function planLines(day){const p=PLAN[day-1];
-  if(p.type==="core")return [["नए शब्द और दोहराव","5 new words, then a quick quiz","3 min"],["व्याकरण: संज्ञा","Grammar: nouns, 4 questions","2 min"],["वाक्य की शुद्धता","Pick the correct word, 4 questions","2 min"],["पठन: "+READ[p.read].title,"Read a short text, 3 questions","4 min"],["दो-तीन वाक्य लिखो","Write 2 or 3 sentences","3 min"]];
-  if(p.type==="listen")return [["शब्द दोहराव","Word revision, 5 questions","2 min"],["श्रवण: तीन छोटे अंश","Listen to 3 short clips, 6 questions","7 min"],["व्याकरण दोहराव","Grammar revision","3 min"]];
-  if(p.type==="write")return [["शब्द और व्याकरण दोहराव","Revision, 8 questions","3 min"],[BIG[p.big].kind+" लिखो","Write 120–160 words","12 min"]];
-  return [["पठन: मिलान ("+MATCH[p.match].title+")","Match 6 statements to 4 speakers","6 min"],["शब्द-भंडार","Vocabulary, 6 questions","3 min"],["व्याकरण और शुद्धता","Grammar and accuracy, 8 questions","4 min"]];}
+function planLines(day,part){const p=PLAN[day-1],A=part!=="B";
+  if(p.type==="core")return A?[["नए शब्द","5 new words, then a quick quiz","3 min"],["व्याकरण: संज्ञा","Grammar: nouns, 4 questions","1 min"],["वाक्य की शुद्धता","Harder sentences: pick the right form or find the wrong word","3 min"]]
+    :[["पठन: "+READ[p.read].title,"Read a short text: 4 questions and 1 written answer","5 min"],["दो-तीन वाक्य लिखो","Write 2 or 3 sentences","3 min"]];
+  if(p.type==="listen")return A?[["शब्द दोहराव","Word revision, 5 questions","2 min"],["व्याकरण दोहराव","Grammar and sentence revision","4 min"]]:[["श्रवण: तीन छोटे अंश","Listen to 3 short clips, 6 questions","7 min"]];
+  if(p.type==="write")return A?[["दोहराव","Revision, 9 questions","4 min"],["योजना बनाओ","Plan your "+BIG[p.big].kind+": one idea per point","3 min"]]:[[BIG[p.big].kind+" लिखो","Write 120–160 words","10 min"]];
+  return A?[["पठन: मिलान ("+MATCH[p.match].title+")","Match 6 statements to 4 speakers","6 min"]]:[["शब्द-भंडार","Vocabulary, 6 questions","3 min"],["व्याकरण और शुद्धता","Grammar and accuracy, 8 questions","4 min"]];}
 
 /* ============ SPEECH ============ */
 let voice=null;
@@ -596,7 +674,7 @@ if("speechSynthesis" in window){findVoice();try{speechSynthesis.onvoiceschanged=
 function say(text,rate){if(!("speechSynthesis" in window))return false;try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="hi-IN";if(voice)u.voice=voice;u.rate=rate||0.9;speechSynthesis.speak(u);return true;}catch(e){return false;}}
 
 /* ============ SYNC (same private family store as Grade 5 Studio; one document: hindi/main) ============ */
-const SYNC={url:(typeof G5_SYNC_URL!=="undefined"?G5_SYNC_URL:""),key:"",status:"",dirty:false,busy:false,t:null};
+const SYNC={url:(typeof G5_SYNC_URL!=="undefined"?G5_SYNC_URL:""),key:String(lsJ("hs:familyKey")||lsJ("g5:familyKey")||"").trim(),status:"",dirty:false,busy:false,t:null};
 const DOC="hindi/main";
 function lsJ(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
 async function rpc(body){const r=await fetch(SYNC.url,{method:"POST",body:JSON.stringify(Object.assign({key:SYNC.key},body))});const j=await r.json();if(!j.ok)throw new Error(j.error||"sync error");return j;}
@@ -604,7 +682,9 @@ function setStatus(t){SYNC.status=t;const e=document.getElementById("sync");if(e
 function recomputeSkills(){S.skills={};S.log.forEach(l=>{for(const k in l.sc){const s=S.skills[k]||(S.skills[k]=[0,0]);s[0]+=l.sc[k][0];s[1]+=l.sc[k][1];}});}
 function mergeState(R){if(!R||R.v!==1)return;
   if((R.log||[]).length>S.log.length)S.missed=R.missed||{};
-  const lk=l=>l.day+"|"+l.date+"|"+l.secs,seen=new Set(S.log.map(lk));(R.log||[]).forEach(l=>{if(!seen.has(lk(l))){S.log.push(l);seen.add(lk(l));}});
+  for(const k in (R.parts||{}))if(!S.parts[k]||R.parts[k].date>S.parts[k].date)S.parts[k]=R.parts[k];
+  for(const k in (R.planNotes||{}))if(!S.planNotes[k])S.planNotes[k]=R.planNotes[k];
+  const lk=l=>l.day+(l.part||"")+"|"+l.date+"|"+l.secs,seen=new Set(S.log.map(lk));(R.log||[]).forEach(l=>{if(!seen.has(lk(l))){S.log.push(l);seen.add(lk(l));}});
   S.log.sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:0);
   for(const d in (R.days||{}))if(!S.days[d]||R.days[d].date>S.days[d].date)S.days[d]=R.days[d];
   const wk=w=>w.day+"|"+w.date+"|"+w.kind+"|"+(w.text||"").length,ws=new Set(S.writing.map(wk));(R.writing||[]).forEach(w=>{if(!ws.has(wk(w))){S.writing.push(w);ws.add(wk(w));}});
@@ -618,7 +698,7 @@ async function push(){if(!SYNC.url||!SYNC.key||SYNC.busy||!SYNC.dirty)return;SYN
   catch(e){SYNC.dirty=true;setStatus("Offline: saved on this device, will sync later");}
   finally{SYNC.busy=false;}}
 async function pull(){if(!SYNC.url||!SYNC.key)return;
-  try{const j=await rpc({op:"list",since:0});const d=(j.docs||{})[DOC];if(d){mergeState(d);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}if(!sess){sel=0;render();}}
+  try{const j=await rpc({op:"list",since:0});const d=(j.docs||{})[DOC];if(d){mergeState(d);try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}if(!sess){sel=0;render();}
     SYNC.dirty=true;await push();}
   catch(e){setStatus("Offline: working from this device's copy");}}
 function initSync(){if(!SYNC.url){setStatus("Saving on this device only");return;}
@@ -658,10 +738,13 @@ function renderGate(){app.innerHTML=`<section class="card stack" style="border:2
     <p class="small muted" id="keymsg">Don't have it? Ask a parent.</p></section>`;
   const go=()=>{const v=document.getElementById("keyIn").value;if(v.trim())tryKey(v);};
   document.getElementById("keyGo").onclick=go;document.getElementById("keyIn").addEventListener("keydown",e=>{if(e.key==="Enter")go();});}
-function renderToday(){if(SYNC.url&&!SYNC.key)return renderGate();const nd=nextDay();if(!sel)sel=nd||UNIT.days;const p=PLAN[sel-1];const done=S.days[sel];const st=streak();
-  const resume=S.cur&&S.cur.day===sel&&S.cur.i>0;
-  const mins=planLines(sel).reduce((s,l)=>s+parseInt(l[2]),0);
-  const A=S.assess,aResume=S.cur&&S.cur.day==="A"&&S.cur.i>0;
+function partRec(day,pt){return S.parts[day+pt]||(S.days[day]&&!S.parts[day+"A"]&&!S.parts[day+"B"]?S.days[day]:null);}
+function renderToday(){if(SYNC.url&&!SYNC.key)return renderGate();const nd=nextDay();if(!sel)sel=nd||UNIT.days;const p=PLAN[sel-1];const st=streak();
+  const A=S.assess,aResume=S.cur&&S.cur.day==="A"&&S.cur.i>0;const nextPart=!partRec(sel,"A")?"A":!partRec(sel,"B")?"B":"";
+  const partHtml=pt=>{const pd=partRec(sel,pt),lines=planLines(sel,pt),mins=lines.reduce((s,l)=>s+parseInt(l[2]),0),res=S.cur&&S.cur.day===sel+pt&&S.cur.i>0,n=pt==="A"?1:2;
+    return `<div class="stack" style="gap:8px;border-top:1px solid var(--line);padding-top:14px"><div class="row between"><h2>भाग ${n} <span class="muted" style="font-weight:500">· Part ${n} · about ${mins} min</span></h2>${pd?`<span class="chip">पूरा · done ${esc(pd.date)} · ${pct(pd.sc)}%</span>`:""}</div>
+      <ol class="plan">${lines.map(l=>`<li><span><b>${esc(l[0])}</b><span class="enl">${esc(l[1])}</span></span><span class="muted num small">${l[2]}</span></li>`).join("")}</ol>
+      <div><button class="btn ${A&&nextPart===pt?"primary":""}" data-part="${pt}">${res?"जारी रखो · Continue":pd?"फिर से करो · Redo":"शुरू करो · Start"}</button></div></div>`;};
   app.innerHTML=`
   ${A?"":`<section class="card stack" style="border:2px solid var(--accent)">
     <div><h3>पहला कदम · Start here</h3><h1>स्तर जाँच</h1><p class="muted">Level check: ${ASSESS.length} multiple-choice questions, about 15 minutes.</p></div>
@@ -672,25 +755,23 @@ function renderToday(){if(SYNC.url&&!SYNC.key)return renderGate();const nd=nextD
     <div class="row between"><h3>इकाई ${UNIT.n} · ${UNIT.name} <span class="muted">(Unit ${UNIT.n}: ${UNIT.en})</span></h3>
       <span class="chip ${st?"hot":""}">${st} दिन लगातार · day streak</span></div>
     <div><h1>दिन ${sel}: ${DAYNAME[p.type]}</h1>
-      <p class="muted">Day ${sel}: ${DAYEN[p.type]} · about ${mins} minutes · in your school book today: ${esc(p.book)}</p></div>
-    <ol class="plan">${planLines(sel).map(l=>`<li><span><b>${esc(l[0])}</b><span class="enl">${esc(l[1])}</span></span><span class="muted num small">${l[2]}</span></li>`).join("")}</ol>
-    <div class="row"><button class="btn ${A?"primary":""}" id="go">${resume?"जारी रखो · Continue":done?"फिर से करो · Redo":"शुरू करो · Start"}</button>
-      ${done?`<span class="chip">पूरा हुआ · done ${esc(done.date)} · ${pct(done.sc)}%</span>`:""}
-      ${A?`<span class="chip">स्तर जाँच · level check ${pct(A.sc)}%</span>`:""}</div>
+      <p class="muted">Day ${sel}: ${DAYEN[p.type]}. Two short parts: do one now and one later today. In your school book today: ${esc(p.book)}</p></div>
+    ${partHtml("A")}${partHtml("B")}
+    ${A?`<div><span class="chip">स्तर जाँच · level check ${pct(A.sc)}%</span></div>`:""}
   </section>
   <section class="card stack">
     <div class="row between"><h3>14 दिन की योजना · 14-day plan</h3><span class="muted small">${Object.keys(S.days).length} / ${UNIT.days} done</span></div>
     <div class="days">${PLAN.map((q,i)=>`<button data-d="${i+1}" class="${S.days[i+1]?"done":""} ${sel===i+1?"sel":""}" aria-label="Day ${i+1}">${i+1}<span>${{core:"practice",listen:"listen",write:"write",mock:"mock"}[q.type]}</span></button>`).join("")}</div>
-    <p class="muted small">Tap any day to open it. Days run in order, not by date, so a missed day is never skipped.</p>
+    <p class="muted small">Tap any day to open it. A day turns green when both parts are done. Days run in order, not by date, so a missed day is never skipped.</p>
   </section>${syncCard()}`;
   bindSyncCard();
-  document.getElementById("go").onclick=()=>start(sel);
+  app.querySelectorAll("[data-part]").forEach(b=>b.onclick=()=>start(sel+b.dataset.part));
   const ab=document.getElementById("assess");if(ab)ab.onclick=()=>start("A");
   app.querySelectorAll(".days button").forEach(b=>b.onclick=()=>{sel=+b.dataset.d;renderToday();});}
 function pct(sc){let c=0,t=0;for(const k in sc){if(k==="writing")continue;c+=sc[k][0];t+=sc[k][1];}return t?Math.round(100*c/t):0;}
 
-function start(day){const steps=day==="A"?buildAssess():buildSteps(day);const cur=S.cur&&S.cur.day===day?S.cur:{day,i:0,sc:{},secs:0,wrong:[],ans:[],lv:{},enHelp:0};
-  if(cur.i>=steps.length)cur.i=0;S.cur=cur;sess={day,steps,last:Date.now(),answered:false};save();renderStep();scrollTo(0,0);}
+function start(key){const steps=key==="A"?buildAssess():buildSteps(parseInt(key),key.slice(-1));const cur=S.cur&&S.cur.day===key?S.cur:{day:key,i:0,sc:{},secs:0,wrong:[],ans:[],lv:{},enHelp:0,sa:[]};
+  if(cur.i>=steps.length)cur.i=0;S.cur=cur;sess={day:key,steps,last:Date.now(),answered:false};save();renderStep();scrollTo(0,0);}
 function tick(){const now=Date.now();S.cur.secs+=Math.min(180,Math.round((now-sess.last)/1000));sess.last=now;}
 function advance(){tick();S.cur.i++;S.cur.draft="";sess.answered=false;save();renderStep();scrollTo(0,0);}
 function quit(){tick();save();sess=null;renderToday();}
@@ -698,7 +779,27 @@ function head(){const n=sess.steps.length,i=S.cur.i;return `<div class="row betw
 function bindQuit(){const q=document.getElementById("quit");if(q)q.onclick=quit;}
 
 function renderStep(){const st=sess.steps[S.cur.i];if(!st)return finish();
-  if(st.t==="words")return stepWords(st);if(st.t==="q")return stepQ(st);if(st.t==="micro")return stepMicro(st);return stepBig(st);}
+  if(st.t==="words")return stepWords(st);if(st.t==="q")return stepQ(st);if(st.t==="micro")return stepMicro(st);if(st.t==="sa")return stepSA(st);if(st.t==="plan")return stepPlan(st);return stepBig(st);}
+function stepSA(st){app.innerHTML=`<section class="card stack">${head()}<div class="tag">पठन · Reading: short answer</div>${ctxHtml(st.ctx)}
+    <div><p class="prompt">${esc(st.prompt)}<button class="btn ghost small" id="enhelp" style="display:block;margin-top:8px">English help</button></p>
+    <p>एक शब्द या छोटे वाक्यांश में उत्तर लिखो।<span class="enl">Answer in Hindi, in one word or a short phrase, as in exam Exercise 1. Type it, or write it in your notebook and then check.</span></p></div>
+    <input type="text" id="sa" class="line" autocomplete="off" placeholder="उत्तर… (your answer)" value="${esc(S.cur.draft||"")}">
+    <div><button class="btn" id="reveal">उत्तर देखो · Show the answer</button></div><div id="after"></div></section>`;
+  bindQuit();const eh=document.getElementById("enhelp");eh.onclick=()=>{eh.outerHTML=`<span class="enl">${esc(en(st.prompt))}</span>`;S.cur.enHelp=(S.cur.enHelp||0)+1;};
+  const inp=document.getElementById("sa");inp.oninput=()=>{S.cur.draft=inp.value;};
+  document.getElementById("reveal").onclick=()=>{document.getElementById("after").innerHTML=`<div class="stack"><div class="model"><h3>सही उत्तर · Correct answer</h3><p style="font-size:20px">${esc(st.model)}</p></div>
+      <p class="small muted">Was your answer the same idea? Small spelling slips are fine, but be honest: this is how your plan gets adjusted.</p>
+      <div class="row"><button class="btn primary" data-ok="1">मेरा उत्तर सही था · I was right</button><button class="btn" data-ok="0">गलत था · I was wrong</button></div></div>`;
+    app.querySelectorAll("[data-ok]").forEach(b=>b.onclick=()=>{const ok=b.dataset.ok==="1";const sc=S.cur.sc.reading||(S.cur.sc.reading=[0,0]);sc[1]++;if(ok)sc[0]++;
+      (S.cur.sa||(S.cur.sa=[])).push([st.prompt,inp.value.trim(),st.model,ok?1:0]);if(!ok)S.cur.wrong.push(st.prompt+" → "+st.model);advance();});};}
+function stepPlan(st){const b=BIG[st.id];app.innerHTML=`<section class="card stack">${head()}<div><div class="tag">लेखन · Writing: plan first</div><p class="muted small">You will write this in Part 2. Planning first is what gets the content marks.</p></div>
+    <p class="prompt">${esc(b.task)}<span class="enl">${esc(en(b.task))}</span></p><ul class="plain">${b.points.map(p=>`<li>${esc(p)}<span class="enl">${esc(en(p))}</span></li>`).join("")}</ul>
+    <p>हर बिंदु के लिए एक विचार लिखो।<span class="enl">Write one idea for each of the three points. Short notes are enough, and English is fine here.</span></p>
+    <textarea id="txt" placeholder="1. …&#10;2. …&#10;3. …">${esc(S.cur.draft||S.planNotes[st.id]||"")}</textarea>
+    <div><button class="btn primary" id="done">योजना सहेजो · Save my plan</button> <span class="muted small" id="need"></span></div></section>`;
+  bindQuit();const txt=document.getElementById("txt");txt.oninput=()=>{S.cur.draft=txt.value;save();};
+  document.getElementById("done").onclick=()=>{if(words(txt.value)<3){document.getElementById("need").textContent="Write at least one idea first.";return;}S.planNotes[st.id]=txt.value.trim();advance();};}
+
 
 function wordRow(i){const v=VOCAB[i];return `<div class="word"><span class="w">${esc(v[0])}</span><button class="say" data-say="${esc(v[0])}" aria-label="सुनो">▶</button><span class="en">${esc(v[1])}</span><span></span><span class="hi">${esc(v[2])}<br><span class="muted">${esc(v[3].replace("___",v[0]))}</span></span></div>`;}
 function bindSay(){app.querySelectorAll("[data-say]").forEach(b=>b.onclick=()=>say(b.dataset.say,0.8));}
@@ -745,6 +846,7 @@ function stepMicro(st){const m=MICRO[st.id];app.innerHTML=`<section class="card 
       (S.cur.sc.writing||(S.cur.sc.writing=[0,0]))[0]++;S.cur.sc.writing[1]++;advance();};};}
 function stepBig(st){const b=BIG[st.id];app.innerHTML=`<section class="card stack">${head()}<div><div class="tag">लेखन · Writing: ${esc(b.kind)}</div><p class="muted small">${esc(b.exam)}</p></div>
     <p class="prompt">${esc(b.task)}<span class="enl">${esc(en(b.task))}</span></p><ul class="plain">${b.points.map(p=>`<li>${esc(p)}<span class="enl">${esc(en(p))}</span></li>`).join("")}</ul>
+    ${S.planNotes[st.id]?`<div class="model"><h3>तुम्हारी योजना · Your plan</h3><p style="white-space:pre-wrap">${esc(S.planNotes[st.id])}</p></div>`:""}
     <p>लगभग 120–160 शब्दों में लिखिए।<span class="enl">Write about 120–160 words. Cover all three points.</span></p>
     <textarea id="txt" style="min-height:260px" placeholder="यहाँ हिंदी में लिखो… (write in Hindi here)">${esc(S.cur.draft||"")}</textarea>
     <div class="row between"><span class="chip num" id="wc">0 शब्द</span><label class="check"><input type="checkbox" id="paper"> <span>मैंने कॉपी में लिखा है <span class="muted small">(in my notebook)</span></span></label></div>${KB_HELP}
@@ -758,15 +860,19 @@ function stepBig(st){const b=BIG[st.id];app.innerHTML=`<section class="card stac
     S.writing.push({day:sess.day,kind:b.kind,prompt:b.task,text:txt.value.trim(),paper,words:words(txt.value),checks:checks+"/"+b.check.length,date:today()});
     (S.cur.sc.writing||(S.cur.sc.writing=[0,0]))[0]++;S.cur.sc.writing[1]++;advance();};}
 
-function finish(){tick();const c=S.cur,day=c.day;if(day==="A")return finishAssess();const first=!S.days[day];
+function finish(){tick();const c=S.cur,key=c.day;if(key==="A")return finishAssess();const day=parseInt(key),part=key.slice(-1);
   for(const k in c.sc){const s=S.skills[k]||(S.skills[k]=[0,0]);s[0]+=c.sc[k][0];s[1]+=c.sc[k][1];}
-  const rec={date:today(),secs:c.secs,sc:c.sc,wrong:c.wrong.slice(0,12),readInstead:c.readInstead||0,enHelp:c.enHelp||0};
-  S.days[day]=rec;S.log.push(Object.assign({day},rec));S.cur=null;sess=null;sel=0;save();
-  const mins=Math.max(1,Math.round(rec.secs/60));
-  app.innerHTML=`<section class="card stack"><div><div class="tag">दिन ${day} पूरा · Day ${day} done</div><h1>शाबाश!</h1><p class="muted">Well done. ${mins} min · ${pct(rec.sc)}% correct · ${streak()} day streak</p></div>
+  const rec={date:today(),secs:c.secs,sc:c.sc,wrong:c.wrong.slice(0,12),readInstead:c.readInstead||0,enHelp:c.enHelp||0,sa:c.sa||[]};
+  S.parts[key]=rec;S.log.push(Object.assign({day,part},rec));
+  const a=S.parts[day+"A"],b=S.parts[day+"B"];
+  if(a&&b){const sc={};[a,b].forEach(x=>{for(const k in x.sc){const s=sc[k]||(sc[k]=[0,0]);s[0]+=x.sc[k][0];s[1]+=x.sc[k][1];}});S.days[day]={date:rec.date,secs:a.secs+b.secs,sc,wrong:[]};}
+  const other=part==="A"?"B":"A",pending=!S.parts[day+other];
+  S.cur=null;sess=null;if(!pending)sel=0;save();
+  const mins=Math.max(1,Math.round(rec.secs/60)),n=part==="A"?1:2;
+  app.innerHTML=`<section class="card stack"><div><div class="tag">दिन ${day} · भाग ${n} पूरा · Day ${day}, part ${n} done</div><h1>शाबाश!</h1><p class="muted">Well done. ${mins} min · ${pct(rec.sc)}% correct · ${streak()} day streak</p></div>
     <div class="stack">${Object.keys(rec.sc).map(k=>skillRow(k,rec.sc[k])).join("")}</div>
     ${rec.wrong.length?`<div><h3>इन्हें एक बार फिर देखो · Look at these again</h3><ul class="plain">${rec.wrong.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>`:""}
-    <div class="row"><button class="btn primary" id="home">ठीक है · OK</button>${first&&nextDay()?`<span class="muted small">Next: day ${nextDay()}</span>`:""}</div></section>`;
+    <div class="row"><button class="btn primary" id="home">ठीक है · OK</button><span class="muted small">${pending?"Part "+(n===1?2:1)+" is still waiting. Come back for it later today.":nextDay()?"Day "+day+" is complete. Next: day "+nextDay()+".":"Unit 1 is complete!"}</span></div></section>`;
   document.getElementById("home").onclick=()=>{location.hash="#today";renderToday();};}
 function skillRow(k,v){const p=v[1]?Math.round(100*v[0]/v[1]):0;const w=k==="writing";
   return `<div class="skill"><span><b>${SK[k][0]}</b> <span class="muted small">${SK[k][1]}</span></span><span class="num">${w?v[0]+" done":v[0]+" / "+v[1]+" · "+p+"%"}</span>${w?"":`<div class="bar ${p>=80?"good":""}"><i style="width:${p}%"></i></div>`}</div>`;}
@@ -782,10 +888,11 @@ function report(){const L=[];const secs=S.log.reduce((s,l)=>s+l.secs,0);
   L.push("");L.push("SKILLS (correct/total)");
   Object.keys(SK).forEach(k=>{const v=S.skills[k];if(v)L.push("- "+SK[k][1]+": "+(k==="writing"?v[0]+" pieces":v[0]+"/"+v[1]+" ("+Math.round(100*v[0]/v[1])+"%)"));});
   L.push("");L.push("SESSIONS");
-  S.log.forEach(l=>L.push("- Day "+l.day+" ("+PLAN[l.day-1].type+") "+l.date+" · "+Math.max(1,Math.round(l.secs/60))+" min · "+Object.keys(l.sc).map(k=>k+" "+l.sc[k][0]+"/"+l.sc[k][1]).join(", ")+(l.readInstead?" · read the listening text "+l.readInstead+"x":"")+(l.enHelp?" · used English help "+l.enHelp+"x":"")));
+  S.log.forEach(l=>L.push("- Day "+l.day+(l.part||"")+" ("+PLAN[l.day-1].type+") "+l.date+" · "+Math.max(1,Math.round(l.secs/60))+" min · "+Object.keys(l.sc).map(k=>k+" "+l.sc[k][0]+"/"+l.sc[k][1]).join(", ")+(l.readInstead?" · read the listening text "+l.readInstead+"x":"")+(l.enHelp?" · used English help "+l.enHelp+"x":"")));
   const ww=weakWords();if(ww.length){L.push("");L.push("WEAK WORDS: "+ww.join(", "));}
   const miss=Object.keys(S.missed);if(miss.length){L.push("");L.push("ITEMS STILL MISSED");miss.forEach(id=>L.push("- "+(Q[id].sent||Q[id].p)+" (x"+S.missed[id]+")"));}
   const wr=S.log.flatMap(l=>l.wrong||[]);if(wr.length){L.push("");L.push("RECENT MISTAKES");wr.slice(-20).forEach(w=>L.push("- "+w));}
+  const sas=S.log.flatMap(l=>(l.sa||[]).map(x=>[l.day+(l.part||"")].concat(x)));if(sas.length){L.push("");L.push("SHORT ANSWERS (typed answer vs model, self-marked)");sas.forEach(x=>L.push("- Day "+x[0]+": "+x[1]+" | typed: "+(x[2]||"(nothing typed)")+" | model: "+x[3]+" | said "+(x[4]?"right":"wrong")));}
   if(S.comments.length){L.push("");L.push("STUDENT COMMENTS");S.comments.forEach(c=>L.push("- "+c.date+" (day "+c.day+"): "+c.text));}
   if(S.writing.length){L.push("");L.push("WRITING (please mark)");S.writing.forEach(w=>{L.push("- Day "+w.day+" · "+w.kind+" · "+w.date+" · self-check "+w.checks+(w.words?" · "+w.words+" words":"")+(w.paper?" · written on paper":""));L.push("  Task: "+w.prompt);if(w.text)L.push("  Answer: "+w.text);});}
   return L.join("\n");}
@@ -818,7 +925,7 @@ function renderWords(){const groups=PLAN.map((p,i)=>[i+1,p.vocab]).filter(g=>g[1
 
 const hot=window.claude&&window.claude.hot;
 try{hot&&hot.snapshot&&hot.snapshot(()=>S);}catch(e){}
-function boot(d){if(d&&d.v===1&&!hadLocal)S=Object.assign(S,d);if(!Array.isArray(S.comments))S.comments=[];render();initSync();}
+function boot(d){if(d&&d.v===1&&!hadLocal)S=Object.assign(S,d);if(!Array.isArray(S.comments))S.comments=[];if(!S.parts)S.parts={};if(!S.planNotes)S.planNotes={};render();initSync();}
 if(hot&&hot.ready){try{hot.ready(boot);}catch(e){boot();}}else boot(hot&&hot.data);
 </script>
 </body>
