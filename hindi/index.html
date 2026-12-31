@@ -803,12 +803,11 @@ function reviewItems(day,n,r){const seen=seenBank(day);const miss=seen.filter(x=
 function unitGuess(i,r){const v=VOCAB[i];const others=shuffle(VOCAB.map((x,k)=>k).filter(k=>k!==i&&!(v[5]&&VOCAB[k][5]===v[5])),r).slice(0,3);
   const o=shuffle([v[1]].concat(others.map(k=>VOCAB[k][1])),r);
   return mk("guess","इकाई के शब्द · Unit words: guess",GUESSP,o,o.indexOf(v[1]),v[0]+" = "+v[1]+" · "+v[2],{guess:true,big:v[0],ex:v[3].replace("___",v[0])});}
-function buildSteps(day,part){const p=PLAN[day-1];const A=part==="A",B=part==="B",X=part==="X";const r=rng(day*7919+13+(A?0:B?101:211));const steps=[];const prev=learnedBefore(day);
+function buildSteps(day,part){const p=PLAN[day-1];const A=part==="A",B=part==="B",X=part==="X";const r=rng(day*7919+13+(A?0:B?101:part==="C"?307:211));const steps=[];const prev=learnedBefore(day);
   const cur=S.cur&&S.cur.day===day+part?S.cur:null;
   const topic=()=>{steps.push({t:"topic"});if(cur&&cur.topic&&cur.tw)topicSteps(cur.topic,cur.tw,rng(day*31+cur.tw.reduce((s,x)=>s*13+x,7))).forEach(s=>steps.push(s));};
-  if(X){topic();return steps;}
+  if(X||part==="C"){topic();return steps;}
   if(p.type==="core"&&A){
-    topic();
     p.vocab.forEach(i=>steps.push(unitGuess(i,r)));
     p.vocab.forEach((i,k)=>steps.push(vocabQ(i,k%2?2:1,r)));
     weakest(prev,2,r).forEach(i=>steps.push(vocabQ(i,1,r)));
@@ -823,8 +822,7 @@ function buildSteps(day,part){const p=PLAN[day-1];const A=part==="A",B=part==="B
     steps.push({t:"sa",skill:"reading",prompt:RX[p.read].sa[0],model:RX[p.read].sa[1],ctx});
   }
   if(p.type==="listen"&&A){
-    topic();
-    weakest(prev,3,r).forEach((i,k)=>steps.push(vocabQ(i,k%2?1:2,r)));
+    weakest(prev,5,r).forEach((i,k)=>steps.push(vocabQ(i,k%2?1:2,r)));
     (p.noun||[]).forEach(id=>steps.push(fromBank(id,r)));
     (p.fix||[]).forEach(n=>steps.push(fromBank("f"+n,r)));
     reviewItems(day,3,r).forEach(id=>steps.push(fromBank(id,r)));
@@ -833,7 +831,7 @@ function buildSteps(day,part){const p=PLAN[day-1];const A=part==="A",B=part==="B
     p.clips.forEach(id=>{const c=LISTEN[id];c.q.forEach((q,k)=>{const o=shuffle(q[1],r);steps.push(mk("listening","श्रवण · Listening",q[0],o,o.indexOf(q[1][0]),"",{ctx:{kind:"listen",id,intro:c.intro,text:c.text},first:k===0}));});});
   }
   if(p.type==="write"&&A){
-    topic();
+    weakest(prev,4,r).forEach((i,k)=>steps.push(vocabQ(i,k%2?2:1,r)));
     reviewItems(day,3,r).forEach(id=>steps.push(fromBank(id,r)));
     steps.push({t:"plan",id:p.big});
   }
@@ -844,20 +842,18 @@ function buildSteps(day,part){const p=PLAN[day-1];const A=part==="A",B=part==="B
     reviewItems(day,4,r).forEach(id=>steps.push(fromBank(id,r)));
   }
   if(p.type==="mock"&&B){
-    topic();
     weakest(prev,6,r).forEach((i,k)=>steps.push(vocabQ(i,[1,2,0][k%3],r)));
-    reviewItems(day,4,r).forEach(id=>steps.push(fromBank(id,r)));
+    reviewItems(day,6,r).forEach(id=>steps.push(fromBank(id,r)));
   }
   return steps;}
 const TOPICLINE=["शब्द खोज: विषय चुनो","Word explorer: pick a topic, guess 6 words, then test yourself","4 min"];
-function planLines(day,part){const p=PLAN[day-1],A=part!=="B";
-  if(part==="X")return [TOPICLINE];
-  if(p.type==="core")return A?[TOPICLINE,["इकाई के शब्द","5 school-unit words: guess, learn, test","3 min"],["दो-तीन वाक्य लिखो","Write 2 or 3 sentences","3 min"]]
+function planLines(day,part){const p=PLAN[day-1],A=part==="A";
+  if(part==="X"||part==="C")return [TOPICLINE];
+  if(p.type==="core")return A?[["इकाई के शब्द","5 school-unit words: guess, learn, test","3 min"],["दो-तीन वाक्य लिखो","Write 2 or 3 sentences","3 min"]]
     :[["व्याकरण और वाक्य","Nouns, then harder sentences: right form or wrong word","4 min"],["पठन: "+READ[p.read].title,"Read a short text: 4 questions and 1 written answer","5 min"]];
-  if(p.type==="listen")return A?[TOPICLINE,["दोहराव","Word and grammar revision","4 min"]]:[["श्रवण: तीन छोटे अंश","Listen to 3 short clips, 6 questions","7 min"]];
-  if(p.type==="write")return A?[TOPICLINE,["दोहराव","Revision, 3 questions","1 min"],["योजना बनाओ","Plan your "+BIG[p.big].kind+": one idea per point","3 min"]]:[[BIG[p.big].kind+" लिखो","Write 120–160 words","10 min"]];
-  return A?[["पठन: मिलान ("+MATCH[p.match].title+")","Match 6 statements to 4 speakers","6 min"],["दोहराव","Grammar revision, 4 questions","2 min"]]:[TOPICLINE,["इकाई के शब्द","Unit words test, 6 questions","2 min"],["दोहराव","Grammar revision, 4 questions","2 min"]];}
-
+  if(p.type==="listen")return A?[["दोहराव","Word and grammar revision","5 min"]]:[["श्रवण: तीन छोटे अंश","Listen to 3 short clips, 6 questions","7 min"]];
+  if(p.type==="write")return A?[["दोहराव","Revision, 7 questions","2 min"],["योजना बनाओ","Plan your "+BIG[p.big].kind+": one idea per point","3 min"]]:[[BIG[p.big].kind+" लिखो","Write 120–160 words","10 min"]];
+  return A?[["पठन: मिलान ("+MATCH[p.match].title+")","Match 6 statements to 4 speakers","6 min"],["दोहराव","Grammar revision, 4 questions","2 min"]]:[["इकाई के शब्द","Unit words test, 6 questions","2 min"],["दोहराव","Grammar revision, 6 questions","3 min"]];}
 /* ============ SPEECH ============ */
 let voice=null;
 function findVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^hi/i.test(v.lang))||null;}catch(e){}}
@@ -931,13 +927,14 @@ function renderGate(){app.innerHTML=`<section class="card stack" style="border:2
     <p class="small muted" id="keymsg">Don't have it? Ask a parent.</p></section>`;
   const go=()=>{const v=document.getElementById("keyIn").value;if(v.trim())tryKey(v);};
   document.getElementById("keyGo").onclick=go;document.getElementById("keyIn").addEventListener("keydown",e=>{if(e.key==="Enter")go();});}
-function partRec(day,pt){return S.parts[day+pt]||(S.days[day]&&!S.parts[day+"A"]&&!S.parts[day+"B"]?S.days[day]:null);}
+const PARTS=["A","B","C"],PNUM={A:1,B:2,C:3};
+function partRec(day,pt){return S.parts[day+pt]||null;}
 function renderToday(){if(SYNC.url&&!SYNC.key)return renderGate();const nd=nextDay();if(!sel)sel=nd||UNIT.days;const p=PLAN[sel-1];const st=streak();
-  const A=S.assess,aResume=S.cur&&S.cur.day==="A"&&S.cur.i>0;const nextPart=!partRec(sel,"A")?"A":!partRec(sel,"B")?"B":"";
-  const partHtml=pt=>{const pd=partRec(sel,pt),lines=planLines(sel,pt),mins=lines.reduce((s,l)=>s+parseInt(l[2]),0),res=S.cur&&S.cur.day===sel+pt&&S.cur.i>0,n=pt==="A"?1:2;
+  const A=S.assess,aResume=S.cur&&S.cur.day==="A"&&S.cur.i>0;const nextPart=PARTS.find(x=>!partRec(sel,x))||"";
+  const partHtml=pt=>{const pd=partRec(sel,pt),lines=planLines(sel,pt),mins=lines.reduce((s,l)=>s+parseInt(l[2]),0),res=S.cur&&S.cur.day===sel+pt&&S.cur.i>0,n=PNUM[pt];
     return `<div class="stack" style="gap:8px;border-top:1px solid var(--line);padding-top:14px"><div class="row between"><h2>भाग ${n} <span class="muted" style="font-weight:500">· Part ${n} · about ${mins} min</span></h2>${pd?`<span class="chip">पूरा · done ${esc(pd.date)} · ${pct(pd.sc)}%</span>`:""}</div>
       <ol class="plan">${lines.map(l=>`<li><span><b>${esc(l[0])}</b><span class="enl">${esc(l[1])}</span></span><span class="muted num small">${l[2]}</span></li>`).join("")}</ol>
-      <div><button class="btn ${A&&nextPart===pt?"primary":""}" data-part="${pt}">${res?"जारी रखो · Continue":pd?"फिर से करो · Redo":"शुरू करो · Start"}</button></div></div>`;};
+      <div><button class="btn ${A&&nextPart===pt?"primary":""}" data-part="${pt}">${res?"जारी रखो · Continue":pd?(pt==="C"?"एक और विषय · Another topic":"फिर से करो · Redo"):"शुरू करो · Start"}</button></div></div>`;};
   app.innerHTML=`
   ${A?"":`<section class="card stack" style="border:2px solid var(--accent)">
     <div><h3>पहला कदम · Start here</h3><h1>स्तर जाँच</h1><p class="muted">Level check: ${ASSESS.length} multiple-choice questions, about 15 minutes.</p></div>
@@ -948,15 +945,14 @@ function renderToday(){if(SYNC.url&&!SYNC.key)return renderGate();const nd=nextD
     <div class="row between"><h3>इकाई ${UNIT.n} · ${UNIT.name} <span class="muted">(Unit ${UNIT.n}: ${UNIT.en})</span></h3>
       <span class="chip ${st?"hot":""}">${st} दिन लगातार · day streak</span></div>
     <div><h1>दिन ${sel}: ${DAYNAME[p.type]}</h1>
-      <p class="muted">Day ${sel}: ${DAYEN[p.type]}. Two short parts: do one now and one later today. In your school book today: ${esc(p.book)}</p></div>
-    ${partHtml("A")}${partHtml("B")}
-    <div class="row" style="border-top:1px solid var(--line);padding-top:14px"><button class="btn" data-part="X">${S.cur&&S.cur.day===sel+"X"&&S.cur.i>0?"जारी रखो · Continue":"और शब्द खोजो · Explore more words"}</button><span class="muted small">Extra, any time: one more topic round, about 4 min. ${Object.keys(S.tseen).reduce((s,k)=>s+S.tseen[k].length,0)} words explored so far.</span></div>
+      <p class="muted">Day ${sel}: ${DAYEN[p.type]}. Three short parts: spread them through the day. In your school book today: ${esc(p.book)}</p></div>
+    ${PARTS.map(partHtml).join("")}
     ${A?`<div><span class="chip">स्तर जाँच · level check ${pct(A.sc)}%</span></div>`:""}
   </section>
   <section class="card stack">
     <div class="row between"><h3>14 दिन की योजना · 14-day plan</h3><span class="muted small">${Object.keys(S.days).length} / ${UNIT.days} done</span></div>
     <div class="days">${PLAN.map((q,i)=>`<button data-d="${i+1}" class="${S.days[i+1]?"done":""} ${sel===i+1?"sel":""}" aria-label="Day ${i+1}">${i+1}<span>${{core:"practice",listen:"listen",write:"write",mock:"mock"}[q.type]}</span></button>`).join("")}</div>
-    <p class="muted small">Tap any day to open it. A day turns green when both parts are done. Days run in order, not by date, so a missed day is never skipped.</p>
+    <p class="muted small">Tap any day to open it. A day turns green when all three parts are done. Days run in order, not by date, so a missed day is never skipped.</p>
   </section>${syncCard()}`;
   bindSyncCard();
   app.querySelectorAll("[data-part]").forEach(b=>b.onclick=()=>start(sel+b.dataset.part));
@@ -1061,15 +1057,15 @@ function finish(){tick();const c=S.cur,key=c.day;if(key==="A")return finishAsses
   for(const k in c.sc){const s=S.skills[k]||(S.skills[k]=[0,0]);s[0]+=c.sc[k][0];s[1]+=c.sc[k][1];}
   const rec={date:today(),secs:c.secs,sc:c.sc,wrong:c.wrong.slice(0,12),readInstead:c.readInstead||0,enHelp:c.enHelp||0,sa:c.sa||[]};
   rec.guess=c.guess||null;rec.topic=c.topic||null;if(part!=="X")S.parts[key]=rec;S.log.push(Object.assign({day,part},rec));
-  const a=S.parts[day+"A"],b=S.parts[day+"B"];
-  if(a&&b){const sc={};[a,b].forEach(x=>{for(const k in x.sc){const s=sc[k]||(sc[k]=[0,0]);s[0]+=x.sc[k][0];s[1]+=x.sc[k][1];}});S.days[day]={date:rec.date,secs:a.secs+b.secs,sc,wrong:[]};}
-  const other=part==="A"?"B":"A",pending=part!=="X"&&!S.parts[day+other];
+  const a=S.parts[day+"A"],b=S.parts[day+"B"],c3=S.parts[day+"C"];
+  if(a&&b&&c3){const sc={};[a,b,c3].forEach(x=>{for(const k in x.sc){const s=sc[k]||(sc[k]=[0,0]);s[0]+=x.sc[k][0];s[1]+=x.sc[k][1];}});S.days[day]={date:rec.date,secs:a.secs+b.secs+c3.secs,sc,wrong:[]};}
+  const left=PARTS.filter(x=>!S.parts[day+x]),pending=part!=="X"&&left.length>0;
   S.cur=null;sess=null;if(!pending)sel=0;save();
-  const mins=Math.max(1,Math.round(rec.secs/60)),n=part==="A"?1:2;
+  const mins=Math.max(1,Math.round(rec.secs/60)),n=PNUM[part]||0;
   app.innerHTML=`<section class="card stack"><div><div class="tag">${part==="X"?"शब्द खोज पूरी · Word round done":`दिन ${day} · भाग ${n} पूरा · Day ${day}, part ${n} done`}</div><h1>शाबाश!</h1><p class="muted">Well done. ${mins} min · ${pct(rec.sc)}% correct · ${streak()} day streak${rec.guess?" · guessed "+rec.guess[0]+" of "+rec.guess[1]+" new words before learning them":""}</p></div>
     <div class="stack">${Object.keys(rec.sc).map(k=>skillRow(k,rec.sc[k])).join("")}</div>
     ${rec.wrong.length?`<div><h3>इन्हें एक बार फिर देखो · Look at these again</h3><ul class="plain">${rec.wrong.map(w=>`<li>${esc(w)}</li>`).join("")}</ul></div>`:""}
-    <div class="row"><button class="btn primary" id="home">ठीक है · OK</button><span class="muted small">${part==="X"?"":pending?"Part "+(n===1?2:1)+" is still waiting. Come back for it later today.":nextDay()?"Day "+day+" is complete. Next: day "+nextDay()+".":"Unit 1 is complete!"}</span></div></section>`;
+    <div class="row"><button class="btn primary" id="home">ठीक है · OK</button><span class="muted small">${part==="X"?"":pending?"Still to do today: part "+left.map(x=>PNUM[x]).join(" and part ")+".":nextDay()?"Day "+day+" is complete. Next: day "+nextDay()+".":"Unit 1 is complete!"}</span></div></section>`;
   document.getElementById("home").onclick=()=>{location.hash="#today";renderToday();};}
 function skillRow(k,v){const p=v[1]?Math.round(100*v[0]/v[1]):0;const w=k==="writing";
   return `<div class="skill"><span><b>${SK[k][0]}</b> <span class="muted small">${SK[k][1]}</span></span><span class="num">${w?v[0]+" done":v[0]+" / "+v[1]+" · "+p+"%"}</span>${w?"":`<div class="bar ${p>=80?"good":""}"><i style="width:${p}%"></i></div>`}</div>`;}
