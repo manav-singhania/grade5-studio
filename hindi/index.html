@@ -77,6 +77,10 @@ ol.plan b{font-weight:600}
 .topics button b{font:400 24px/1.3 var(--display)}
 .topics button span{font-size:14px;color:var(--muted)}
 .topics button.full{border-color:var(--good)}
+.built{display:flex;flex-wrap:wrap;gap:8px;align-items:center;min-height:56px;font-size:20px}
+.opts.pool button{flex:0 0 auto;font-size:19px;padding:10px 16px}
+.chip.pick{background:var(--accent);color:var(--accent-ink);font-size:18px;padding:6px 14px;border:0;cursor:pointer}
+mark{background:var(--accent);color:var(--accent-ink);border-radius:4px;padding:0 3px}
 input.line{width:100%;border:2px solid var(--line);border-radius:12px;padding:12px;background:var(--card);color:var(--ink);font:400 19px/1.5 var(--body)}
 .enl{display:block;color:var(--muted);font-size:15px;font-weight:400;line-height:1.45;margin-top:2px}
 .opts button.unsure{border-style:dashed;color:var(--muted);font-size:16px}
@@ -348,7 +352,7 @@ const PLAN=[
 ];
 const DAYNAME={core:"रोज़ का अभ्यास",listen:"श्रवण दिवस",write:"लेखन दिवस",mock:"छोटी परीक्षा"};
 const DAYEN={core:"Daily practice",listen:"Listening day",write:"Writing day",mock:"Mini-mock"};
-const SK={vocab:["शब्द-भंडार","Vocabulary"],grammar:["व्याकरण","Grammar"],accuracy:["वाक्य की शुद्धता","Sentence accuracy"],reading:["पठन","Reading"],listening:["श्रवण","Listening"],writing:["लेखन","Writing"]};
+const SK={vocab:["शब्द-भंडार","Vocabulary"],grammar:["व्याकरण","Grammar"],accuracy:["वाक्य की शुद्धता","Sentence accuracy"],spelling:["वर्तनी","Spelling"],reading:["पठन","Reading"],listening:["श्रवण","Listening"],writing:["लेखन","Writing"]};
 
 /* ============ ENGLISH HELP ============ */
 const EN={
@@ -761,15 +765,236 @@ function topicSteps(id,idx,r){const t=TMAP[id],all=t.w.map((x,i)=>i),steps=[];
     if(k%2===0){const o=shuffle([w[0]].concat(others.slice(0,3).map(x=>t.w[x][0])),r);tests.push(mk("vocab","शब्द खोज · Word explorer: test",REVP,o,o.indexOf(w[0]),w[0]+" = "+w[1],{sent:w[1],tw:id+":"+i}));}
     else{const o=shuffle([w[0]].concat(others.slice(0,2).map(x=>t.w[x][0])),r);tests.push(mk("vocab","शब्द खोज · Word explorer: test",FILL,o,o.indexOf(w[0]),w[0]+" = "+w[1],{sent:w[2],tw:id+":"+i}));}});
   return steps.concat(shuffle(tests,r));}
+function spellSummary(){const by={};Object.keys(S.sp).forEach(i=>{const t=SPELL[i][5],b=by[t]||(by[t]=[0,0]);b[0]+=S.sp[i][0];b[1]+=S.sp[i][1];});
+  return Object.keys(by).map(t=>({name:SPTYPE[t],c:by[t][0],t:by[t][1]})).filter(x=>x.t);}
+function spellBad(){return Object.keys(S.sp).filter(i=>S.sp[i][1]&&S.sp[i][0]/S.sp[i][1]<0.8).map(i=>SPELL[i][0]);}
 function topicSummary(){return TOPICS.map(t=>{let c=0,n=0;t.w.forEach((w,i)=>{const s=S.tw[t.id+":"+i];if(s){c+=s[0];n+=s[1];}});return {en:t.en,hi:t.hi,seen:(S.tseen[t.id]||[]).length,of:t.w.length,c,t:n};});}
 function stepTopic(st){app.innerHTML=`<section class="card stack">${head()}<div><div class="tag">शब्द खोज · Word explorer</div><h2>आज कौन-सा विषय?</h2><p class="muted">Pick a topic. You will guess 6 words first, learn what they mean, then test yourself.</p></div>
     <div class="topics">${TOPICS.map(t=>{const n=(S.tseen[t.id]||[]).length;return `<button data-t="${t.id}" class="${n>=t.w.length?"full":""}"><b>${esc(t.hi)}</b><span>${esc(t.en)}</span><span class="num">${n} / ${t.w.length}</span></button>`;}).join("")}</div></section>`;
   bindQuit();app.querySelectorAll("[data-t]").forEach(b=>b.onclick=()=>{S.cur.topic=b.dataset.t;S.cur.tw=pickTopicWords(b.dataset.t);sess.steps=buildSteps(parseInt(sess.day),sess.day.slice(-1));advance();});}
 
+/* ============ SPELLING (the confusions that cost language marks) ============ */
+// [correct, wrong1, wrong2, english, sentence with ___, confusion type]
+const SPELL=[
+["मैं","में","मे","I","___ कक्षा आठ में पढ़ता हूँ।","f"],
+["में","मैं","मे","in","मेरी किताब बैग ___ है।","f"],
+["है","हे","हैं","is (one thing)","मेरा नाम आर्यव ___।","f"],
+["हैं","है","हे","are (more than one)","मेरे दो भाई ___।","f"],
+["तुम्हें","तुम्हे","तुमहें","to you","___ यह किताब पढ़नी चाहिए।","n"],
+["उन्हें","उन्हे","उनहें","to them","मैंने ___ कल बुलाया था।","n"],
+["क्योंकि","क्योकि","क्युंकि","because","मैं नहीं आया ___ बारिश हो रही थी।","n"],
+["इसलिए","इसिलए","इस्लिए","therefore","बारिश हो रही थी, ___ मैच रुक गया।","c"],
+["लेकिन","लेकीन","लेकिण","but","मैंने कोशिश की, ___ सफल नहीं हुआ।","m"],
+["पढ़ता","पड़ता","पढता","studies (he)","वह रोज़ किताब ___ है।","r"],
+["बड़ा","बढ़ा","बडा","big","यह पेड़ बहुत ___ है।","r"],
+["थोड़ा","थोढ़ा","थोडा","a little","मुझे ___ पानी चाहिए।","r"],
+["लड़की","लढ़की","लडकी","girl","वह ___ मेरी बहन है।","r"],
+["पेड़","पेढ़","पेड","tree","आँगन में आम का एक ___ है।","r"],
+["घड़ी","घढ़ी","घडी","watch","दादाजी की पुरानी ___ कीमती है।","r"],
+["सड़क","सढ़क","सडक","road","___ पार करते समय ध्यान रखो।","r"],
+["बूढ़ा","बूड़ा","बुढ़ा","old (man)","वह ___ आदमी धीरे-धीरे चल रहा था।","r"],
+["छोड़ना","छोढ़ना","छोडना","to leave, to give up","मुझे यह काम ___ है।","r"],
+["शिक्षक","षिक्षक","शिक्छक","teacher","हमारे ___ बहुत अच्छे हैं।","s"],
+["भाषा","भाशा","भासा","language","हिंदी एक सुंदर ___ है।","s"],
+["विशेष","विषेश","विशेश","special","आज का दिन बहुत ___ है।","s"],
+["कोशिश","कोषिष","कोशीश","effort, try","मैंने पूरी ___ की।","s"],
+["खुशी","खूशी","खुषी","happiness","यह सुनकर मुझे बहुत ___ हुई।","s"],
+["मुश्किल","मुष्किल","मुशकिल","difficult","यह सवाल बहुत ___ है।","s"],
+["हमेशा","हमेषा","हमेशां","always","वह ___ समय पर आता है।","s"],
+["शायद","षायद","शायत","perhaps","___ कल बारिश होगी।","s"],
+["दोस्त","दोश्त","दोस्थ","friend","मेरा सबसे अच्छा ___ टॉम है।","s"],
+["पुस्तक","पूस्तक","पुश्तक","book","मैंने मेज़ पर एक ___ रखी।","s"],
+["कक्षा","कछा","कक्शा","class","मैं आठवीं ___ में पढ़ता हूँ।","c"],
+["परीक्षा","परिक्षा","परीछा","exam","अगले महीने ___ शुरू होगी।","c"],
+["प्रश्न","प्रशन","प्रष्न","question","शिक्षक ने एक कठिन ___ पूछा।","c"],
+["विद्यार्थी","विध्यार्थी","विद्यार्थि","student","हर ___ को मेहनत करनी चाहिए।","c"],
+["अच्छा","अछा","अच्चा","good","यह एक ___ विचार है।","c"],
+["बच्चा","बचा","बच्छा","child","छोटा ___ पार्क में खेल रहा है।","c"],
+["इच्छा","इछा","इच्चा","wish","मेरी ___ डॉक्टर बनने की है।","c"],
+["प्रसिद्ध","प्रसिध्द","प्रसिद्द","famous","ताजमहल बहुत ___ है।","c"],
+["स्वास्थ्य","स्वास्थ","स्वास्थय","health","अच्छा ___ सबसे बड़ा धन है।","c"],
+["मित्र","मीत्र","मित्तर","friend","वह मेरा पुराना ___ है।","c"],
+["चित्र","चीत्र","चित्तर","picture","उसने एक सुंदर ___ बनाया।","c"],
+["विद्यालय","विध्यालय","विद्यालया","school","हमारा ___ बहुत बड़ा है।","c"],
+["कठिन","कठीन","कठिण","difficult","यह पाठ बहुत ___ है।","m"],
+["जीवन","जिवन","जीवण","life","___ में मेहनत ज़रूरी है।","m"],
+["महीना","महिना","महीणा","month","अगले ___ मेरा जन्मदिन है।","m"],
+["पानी","पाणी","पानि","water","मुझे ठंडा ___ चाहिए।","m"],
+["कहानी","कहाणी","कहानि","story","दादी ने एक ___ सुनाई।","m"],
+["दूसरा","दुसरा","दूशरा","second, other","यह ___ अध्याय है।","m"],
+["तीसरा","तिसरा","तीशरा","third","वह दौड़ में ___ आया।","m"],
+["पूरा","पुरा","पूरां","complete","मैंने अपना काम ___ कर लिया।","m"],
+["शुरू","शुरु","षुरू","to begin","कार्यक्रम दस बजे ___ होगा।","m"],
+["तैयार","तयार","तेयार","ready","मैं स्कूल जाने के लिए ___ हूँ।","m"],
+["मैदान","मेदान","मैदाण","ground, field","बच्चे ___ में खेल रहे हैं।","m"],
+["पैसा","पेसा","पैशा","money","मेरे पास ___ नहीं है।","m"],
+["कैसे","केसे","कैसै","how","तुम स्कूल ___ जाते हो?","m"],
+["दिल्ली","दिल्ही","दीली","Delhi","___ भारत की राजधानी है।","m"],
+["परिवार","परीवार","परिवारं","family","मेरा ___ सिंगापुर में रहता है।","m"]
+];
+const SPTYPE={f:"मैं / में जैसे शब्द · everyday words",n:"अनुस्वार · the ं and ँ marks",r:"ड़ और ढ़ · the ड़/ढ़ sounds",s:"श, ष, स · the three s sounds",c:"संयुक्त अक्षर · joined letters",m:"मात्रा · vowel signs"};
+const SPELLP="सही वर्तनी चुनो · Pick the correct spelling:",TYPEP="यह शब्द हिंदी में लिखो · Type this word in Hindi:";
+EN[SPELLP]="Pick the correct spelling.";EN[TYPEP]="Type this word in Hindi.";
+
+/* ============ SENTENCE BUILDING (tap the words into the right order) ============ */
+const BUILD=[
+[["मैं","कक्षा","आठ","में","पढ़ता","हूँ"],"I study in class eight."],
+[["मेरे","दोस्त","का","नाम","टॉम","है"],"My friend's name is Tom."],
+[["मुझे","क्रिकेट","खेलना","बहुत","पसंद","है"],"I like playing cricket very much."],
+[["माँ","ने","मुझे","एक","कहानी","सुनाई"],"Mother told me a story."],
+[["मैंने","कल","एक","फ़िल्म","देखी"],"I watched a film yesterday."],
+[["बच्चे","मैदान","में","खेल","रहे","हैं"],"The children are playing on the field."],
+[["शिक्षक","ने","बच्चों","को","बुलाया"],"The teacher called the children."],
+[["हमें","समय","पर","स्कूल","पहुँचना","चाहिए"],"We should reach school on time."],
+[["दादाजी","रोज़","सुबह","सैर","करने","जाते","हैं"],"Grandfather goes for a walk every morning."],
+[["अगर","बारिश","होगी","तो","हम","घर","पर","रहेंगे"],"If it rains, we will stay at home."],
+[["मुझे","लगता","है","कि","वह","सच","बोल","रहा","है"],"I think that he is telling the truth."],
+[["यह","वही","किताब","है","जो","मैंने","कल","पढ़ी","थी"],"This is the same book that I read yesterday."],
+[["मैं","जल्दी","उठा","ताकि","बस","न","छूटे"],"I got up early so that I would not miss the bus."],
+[["पुलिस","ने","चोर","को","पकड़","लिया"],"The police caught the thief."],
+[["यह","पुल","सौ","साल","पहले","बनाया","गया","था"],"This bridge was built a hundred years ago."],
+[["मेहनत","के","बिना","सफलता","नहीं","मिलती"],"Without hard work, success is not achieved."],
+[["बारिश","होने","के","बावजूद","मैच","हुआ"],"The match took place in spite of the rain."],
+[["मेरी","बहन","हर","रविवार","को","पियानो","बजाती","है"],"My sister plays the piano every Sunday."],
+[["मैंने","उसे","समझाया","फिर","भी","वह","नहीं","माना"],"I explained to him, even so he did not agree."],
+[["यह","सड़क","पिछले","साल","बनाई","गई","थी"],"This road was built last year."]
+];
+/* ============ TRANSFORMATION (change one word) ============ */
+const TRANS=[
+["वह अच्छा लड़का है।","इसे स्त्रीलिंग बनाओ","वह ___ लड़की है।","अच्छी","लड़की is feminine, so अच्छा becomes अच्छी."],
+["मैं खाना खाता हूँ।","‘ने’ के साथ भूतकाल बनाओ","मैंने खाना ___।","खाया","With ने the verb follows the object. खाना is masculine singular: खाया."],
+["मैं चाय पीता हूँ।","‘ने’ के साथ भूतकाल बनाओ","मैंने चाय ___।","पी","चाय is feminine, so पी."],
+["लड़का खेल रहा है।","बहुवचन बनाओ","लड़के खेल रहे ___।","हैं","A plural subject takes हैं."],
+["यह मेरा घर है।","‘किताब’ के लिए बदलो","यह ___ किताब है।","मेरी","किताब is feminine, so मेरी."],
+["वह लड़का पढ़ता है।","‘को’ के साथ लिखो","मैंने उस ___ को बुलाया।","लड़के","Before को the noun changes form: लड़का becomes लड़के."],
+["कमरे में एक कुर्सी है।","तीन के लिए बदलो","कमरे में तीन ___ हैं।","कुर्सियाँ","Plural with nothing after it: कुर्सी becomes कुर्सियाँ."],
+["मैं स्कूल जाता हूँ।","भविष्यकाल बनाओ","मैं कल स्कूल ___।","जाऊँगा","First person masculine future: जाऊँगा."],
+["वह गाना गाती है।","‘ने’ के साथ भूतकाल बनाओ","उसने गाना ___।","गाया","गाना is masculine singular: गाया."],
+["पिताजी दिल्ली जाते हैं।","भविष्यकाल बनाओ","पिताजी कल दिल्ली ___।","जाएँगे","For elders use the respectful plural: जाएँगे."],
+["मैं पत्र लिखता हूँ।","‘ने’ के साथ भूतकाल बनाओ","मैंने पत्र ___।","लिखा","पत्र is masculine: लिखा."],
+["लड़कियाँ गाना गाती हैं।","‘ने’ के साथ भूतकाल बनाओ","लड़कियों ने गाना ___।","गाया","With ने the verb follows the object गाना, not the girls: गाया."],
+["यह सड़क चौड़ी है।","‘रास्ता’ के लिए बदलो","यह रास्ता ___ है।","चौड़ा","रास्ता is masculine: चौड़ा."],
+["मुझे किताब चाहिए।","दो के लिए बदलो","मुझे दो ___ चाहिए।","किताबें","Plural: किताब becomes किताबें."],
+["वह मेरा भाई है।","‘बहन’ के लिए बदलो","वह ___ बहन है।","मेरी","बहन is feminine: मेरी."],
+["बच्चा सो रहा है।","बहुवचन बनाओ","बच्चे सो रहे ___।","हैं","Plural: हैं."],
+["मैं हिंदी बोलता हूँ।","एक लड़की के लिए बदलो","मैं हिंदी ___ हूँ।","बोलती","A girl speaking uses बोलती."],
+["वह किताब पढ़ता है।","‘ने’ के साथ भूतकाल बनाओ","उसने किताब ___।","पढ़ी","किताब is feminine: पढ़ी."],
+["हम फ़िल्म देखते हैं।","‘ने’ के साथ भूतकाल बनाओ","हमने फ़िल्म ___।","देखी","फ़िल्म is feminine: देखी."],
+["माँ रोटी बनाती है।","‘ने’ के साथ भूतकाल बनाओ","माँ ने रोटी ___।","बनाई","रोटी is feminine: बनाई."]
+];
+const BUILDP="इन शब्दों से सही वाक्य बनाओ · Tap the words in the right order:";
+EN[BUILDP]="Tap the words in the right order to make a correct sentence.";
+TRANS.forEach(t=>{EN[t[1]]={"इसे स्त्रीलिंग बनाओ":"Make it feminine.","‘ने’ के साथ भूतकाल बनाओ":"Put it in the past tense with ने.","बहुवचन बनाओ":"Make it plural.","भविष्यकाल बनाओ":"Put it in the future tense.","‘को’ के साथ लिखो":"Write it with को.","एक लड़की के लिए बदलो":"Change it for a girl speaking."}[t[1]]||"Change the sentence as asked.";});
+EN["‘किताब’ के लिए बदलो"]="Change it for the word किताब.";
+EN["तीन के लिए बदलो"]="Change it for three.";
+EN["दो के लिए बदलो"]="Change it for two.";
+EN["‘रास्ता’ के लिए बदलो"]="Change it for the word रास्ता.";
+EN["‘बहन’ के लिए बदलो"]="Change it for the word बहन.";
+
+/* ============ helpers for the typed answers ============ */
+function clusters(s){const out=[];for(const ch of s){const c=ch.codePointAt(0),prev=out[out.length-1];
+  const comb=(c>=0x0900&&c<=0x0903)||(c>=0x093A&&c<=0x094F)||(c>=0x0951&&c<=0x0957)||(c>=0x0962&&c<=0x0963)||c===0x093C||c===0x200D;
+  if(prev&&(comb||prev.codePointAt(prev.length-1)===0x094D))out[out.length-1]=prev+ch;else out.push(ch);}
+  return out;}
+function norm(s){return String(s||"").replace(/[।\.\s]+$/,"").replace(/\s+/g," ").trim();}
+function diffMark(his,right){const a=clusters(norm(his)),b=clusters(right);let i=0;
+  while(i<a.length&&i<b.length&&a[i]===b[i])i++;
+  let j=0;while(j<a.length-i&&j<b.length-i&&a[a.length-1-j]===b[b.length-1-j])j++;
+  const mid=b.slice(i,b.length-j).join("");
+  return esc(b.slice(0,i).join(""))+(mid?'<mark>'+esc(mid)+'</mark>':"")+esc(b.slice(b.length-j).join(""));}
+function spellPick(n,r){const idx=SPELL.map((x,i)=>i);
+  const weak=idx.filter(i=>{const s=S.sp[i];return s&&s[1]&&s[0]/s[1]<0.8;});
+  const fresh=idx.filter(i=>!S.sp[i]);
+  return shuffle(weak,r).concat(shuffle(fresh,r),shuffle(idx,r)).filter((v,k,a)=>a.indexOf(v)===k).slice(0,n);}
+function spellSteps(n,r){return spellPick(n,r).map((i,k)=>{const s=SPELL[i];
+  if(k%2===0){const o=shuffle([s[0],s[1],s[2]],r);
+    return mk("spelling","वर्तनी · Spelling",SPELLP,o,o.indexOf(s[0]),s[0]+" = "+s[3]+" · "+SPTYPE[s[5]],{sent:s[4],sp:i});}
+  return {t:"type",skill:"spelling",tag:"वर्तनी · Spelling",prompt:TYPEP,hint:s[3],sent:s[4],answer:s[0],why:SPTYPE[s[5]],sp:i};});}
+function transSteps(n,r){return shuffle(TRANS.map((x,i)=>i),r).slice(0,n).map(i=>{const t=TRANS[i];
+  return {t:"type",skill:"accuracy",tag:"वाक्य बदलो · Change the sentence",prompt:t[1],from:t[0],sent:t[2],answer:t[3],why:t[4],tr:i};});}
+function buildSents(n,r){return shuffle(BUILD.map((x,i)=>i),r).slice(0,n).map(i=>({t:"build",skill:"accuracy",words:BUILD[i][0],hint:BUILD[i][1],bi:i}));}
+
+/* ============ renderers ============ */
+function stepType(st){const done=()=>{};
+  app.innerHTML=`<section class="card stack">${head()}<div class="tag">${esc(st.tag)}</div>
+    ${st.from?`<div class="model"><p style="font-size:20px">${esc(st.from)}</p></div>`:""}
+    <div><p class="prompt">${esc(st.prompt)}<span class="enl">${esc(en(st.prompt)||"")}</span></p>
+    ${st.hint?`<p class="bigword" style="font-size:26px">${esc(st.hint)}</p>`:""}
+    ${st.sent?`<p class="prompt" style="font-weight:500">${esc(st.sent)}</p>`:""}</div>
+    <input type="text" id="ans" class="line" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="यहाँ लिखो · type here">
+    <div class="row"><button class="btn primary" id="go">जाँचो · Check</button><button class="btn ghost small" id="skip">नहीं आता · I don't know</button></div>
+    <div id="fb"></div></section>`;
+  bindQuit();const inp=document.getElementById("ans");setTimeout(()=>{try{inp.focus();}catch(e){}},50);
+  const finish=(ok,typed)=>{const sc=S.cur.sc[st.skill]||(S.cur.sc[st.skill]=[0,0]);sc[1]++;if(ok)sc[0]++;
+    if(st.sp!==undefined){const s=S.sp[st.sp]||(S.sp[st.sp]=[0,0]);s[1]++;if(ok)s[0]++;}
+    if(!ok)S.cur.wrong.push((st.from?st.from+" → ":"")+(st.hint?st.hint+": ":"")+(typed?"लिखा "+typed+" → ":"")+st.answer);
+    document.getElementById("go").disabled=true;document.getElementById("skip").disabled=true;inp.disabled=true;
+    document.getElementById("fb").innerHTML=`<div class="stack"><div class="fb ${ok?"":"no"}"><b>${ok?"सही! Correct.":"सही उत्तर · Correct: "}</b>${ok?"":`<span style="font-size:24px">${diffMark(typed,st.answer)}</span>`}${st.why?`<span style="display:block;margin-top:4px">${esc(st.why)}</span>`:""}</div>
+      <div><button class="btn primary" id="next">आगे · Next</button></div></div>`;
+    document.getElementById("next").onclick=advance;document.getElementById("next").focus();save();};
+  const check=()=>{const t=norm(inp.value);if(!t){document.getElementById("fb").innerHTML=`<p class="muted small">पहले कुछ लिखो · type something first</p>`;return;}
+    finish(t===st.answer,t);};
+  document.getElementById("go").onclick=check;
+  inp.addEventListener("keydown",e=>{if(e.key==="Enter")check();});
+  document.getElementById("skip").onclick=()=>finish(false,"");}
+
+function stepBuild(st){const r=rng(st.bi*977+5),order=shuffle(st.words.map((w,i)=>i),r);let placed=[];
+  const draw=()=>{const full=placed.length===st.words.length;
+    app.innerHTML=`<section class="card stack">${head()}<div class="tag">वाक्य बनाओ · Build the sentence</div>
+      <div><p class="prompt">${esc(BUILDP)}<span class="enl">${esc(en(BUILDP))}</span></p><p class="muted">${esc(st.hint)}</p></div>
+      <div class="line built" id="slot">${placed.length?placed.map((k,i)=>`<button class="chip pick" data-rm="${i}">${esc(st.words[k])}</button>`).join(""):`<span class="muted">यहाँ शब्द आएँगे · your sentence appears here</span>`}${full?`<span style="font-size:22px">।</span>`:""}</div>
+      <div class="opts inline pool" id="pool">${order.filter(k=>placed.indexOf(k)<0).map(k=>`<button data-add="${k}">${esc(st.words[k])}</button>`).join("")}</div>
+      <div class="row"><button class="btn primary" id="go" ${full?"":"disabled"}>जाँचो · Check</button><button class="btn ghost small" id="clear">फिर से · Start again</button></div>
+      <div id="fb"></div></section>`;
+    bindQuit();
+    app.querySelectorAll("[data-add]").forEach(b=>b.onclick=()=>{placed.push(+b.dataset.add);draw();});
+    app.querySelectorAll("[data-rm]").forEach(b=>b.onclick=()=>{placed.splice(+b.dataset.rm,1);draw();});
+    document.getElementById("clear").onclick=()=>{placed=[];draw();};
+    document.getElementById("go").onclick=()=>{if(placed.length!==st.words.length)return;
+      const mine=placed.map(k=>st.words[k]).join(" "),right=mine===st.words.join(" ");
+      const sc=S.cur.sc.accuracy||(S.cur.sc.accuracy=[0,0]);sc[1]++;if(right)sc[0]++;
+      if(!right)S.cur.wrong.push(mine+" → "+st.words.join(" "));
+      app.querySelectorAll("#pool button,#slot button,#go,#clear").forEach(x=>x.disabled=true);
+      document.getElementById("fb").innerHTML=`<div class="stack"><div class="fb ${right?"":"no"}"><b>${right?"सही! Correct.":"सही वाक्य · Correct sentence:"}</b>${right?"":`<span style="display:block;font-size:20px">${esc(st.words.join(" "))}।</span>`}</div>
+        <div><button class="btn primary" id="next">आगे · Next</button></div></div>`;
+      document.getElementById("next").onclick=advance;document.getElementById("next").focus();save();};};
+  draw();}
+
+/* ============ WRITING ON PAPER (the exam is handwritten, and paper shows true spelling) ============ */
+const PAPERNOTE=`<p class="muted small">कॉपी में लिखो, फिर फ़ोटो खींचकर माता-पिता को दो।<span class="enl">Write this in your notebook by hand, then ask a parent to photograph it. Claude marks the photo and keeps a record, so don't type it here.</span></p>`;
+function addWriting(o){S.writing.push(Object.assign({date:today(),awaiting:true},o));save();}
+function stepMicro(st){const m=MICRO[st.id];
+  app.innerHTML=`<section class="card stack">${head()}<div class="tag">लेखन · Writing: in your notebook</div>
+    <p class="prompt">${esc(m[0])}<span class="enl">${esc(en(m[0]))}</span></p>
+    ${PAPERNOTE}
+    <div><h3>लिखने से पहले याद रखो · Before you write</h3>${MICRO_CHECK.map(c=>`<p class="fb" style="border-color:var(--accent)">${esc(c)}<span class="enl">${esc(en(c))}</span></p>`).join("")}</div>
+    <div><button class="btn" id="reveal">नमूना उत्तर देखो · Show a sample answer</button> <span class="muted small">(लिखने के बाद · after you have written)</span></div>
+    <div id="after"></div>
+    <div><button class="btn primary" id="done">लिख लिया · I have written it</button> <span class="muted small" id="need"></span></div></section>`;
+  bindQuit();
+  document.getElementById("reveal").onclick=()=>{document.getElementById("after").innerHTML=`<div class="model"><h3>नमूना उत्तर · Sample answer</h3><p style="font-size:19px">${esc(m[1])}</p><p class="small muted">Yours does not have to match this. Compare the shape of the sentences, not the words.</p></div>`;};
+  document.getElementById("done").onclick=()=>{addWriting({day:sess.day,kind:"micro",prompt:m[0],paper:true,words:0});
+    (S.cur.sc.writing||(S.cur.sc.writing=[0,0]))[0]++;S.cur.sc.writing[1]++;advance();};}
+function stepBig(st){const b=BIG[st.id];
+  app.innerHTML=`<section class="card stack">${head()}<div><div class="tag">लेखन · Writing: ${esc(b.kind)}</div><p class="muted small">${esc(b.exam)}</p></div>
+    <p class="prompt">${esc(b.task)}<span class="enl">${esc(en(b.task))}</span></p>
+    <ul class="plain">${b.points.map(p=>`<li>${esc(p)}<span class="enl">${esc(en(p))}</span></li>`).join("")}</ul>
+    ${S.planNotes[st.id]?`<div class="model"><h3>तुम्हारी योजना · Your plan</h3><p style="white-space:pre-wrap">${esc(S.planNotes[st.id])}</p></div>`:""}
+    <p>लगभग 120–160 शब्दों में कॉपी में लिखिए।<span class="enl">Write about 120–160 words by hand, as you would in the exam. Give yourself 25 minutes and count your words at the end.</span></p>
+    ${PAPERNOTE}
+    <div><h3>जमा करने से पहले जाँचो · Check before you finish</h3>${b.check.map(c=>`<p class="fb" style="border-color:var(--accent)">${esc(c)}<span class="enl">${esc(en(c))}</span></p>`).join("")}</div>
+    <div class="row"><span class="chip">कितने शब्द? · how many words?</span><input type="number" id="wc" class="line" style="width:110px;padding:8px 10px" min="0" max="400" placeholder="120"></div>
+    <div><button class="btn primary" id="done">लिख लिया · I have written it</button> <span class="muted small" id="need"></span></div></section>`;
+  bindQuit();
+  document.getElementById("done").onclick=()=>{const n=parseInt(document.getElementById("wc").value||"0",10);
+    if(!n){document.getElementById("need").textContent="Count your words and type the number first.";return;}
+    addWriting({day:sess.day,kind:b.kind,prompt:b.task,paper:true,words:n});
+    (S.cur.sc.writing||(S.cur.sc.writing=[0,0]))[0]++;S.cur.sc.writing[1]++;advance();};}
+
 /* ============ STATE ============ */
 const KEY="hindiStudio.v1";
 let hadLocal=false;
-let S={v:1,days:{},skills:{},words:{},missed:{},writing:[],cur:null,log:[],comments:[],parts:{},planNotes:{},tw:{},tseen:{}};
+let S={v:1,days:{},skills:{},words:{},missed:{},writing:[],cur:null,log:[],comments:[],parts:{},planNotes:{},tw:{},tseen:{},sp:{}};
 try{const j=JSON.parse(localStorage.getItem(KEY));if(j&&j.v===1){S=Object.assign(S,j);hadLocal=true;}}catch(e){}
 function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}schedulePush();}
 const today=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");};
@@ -805,55 +1030,67 @@ function unitGuess(i,r){const v=VOCAB[i];const others=shuffle(VOCAB.map((x,k)=>k
   return mk("guess","इकाई के शब्द · Unit words: guess",GUESSP,o,o.indexOf(v[1]),v[0]+" = "+v[1]+" · "+v[2],{guess:true,big:v[0],ex:v[3].replace("___",v[0])});}
 function buildSteps(day,part){const p=PLAN[day-1];const A=part==="A",B=part==="B",X=part==="X";const r=rng(day*7919+13+(A?0:B?101:part==="C"?307:211));const steps=[];const prev=learnedBefore(day);
   const cur=S.cur&&S.cur.day===day+part?S.cur:null;
+  const nw=(p.type==="core"&&part==="C")?3:6;
   const topic=()=>{steps.push({t:"topic"});if(cur&&cur.topic&&cur.tw)topicSteps(cur.topic,cur.tw,rng(day*31+cur.tw.reduce((s,x)=>s*13+x,7))).forEach(s=>steps.push(s));};
-  if(X||part==="C"){topic();return steps;}
+  const writes=day%2===1;
+  if(X){topic();return steps;}
   if(p.type==="core"&&A){
     p.vocab.forEach(i=>steps.push(unitGuess(i,r)));
     p.vocab.forEach((i,k)=>steps.push(vocabQ(i,k%2?2:1,r)));
-    weakest(prev,2,r).forEach(i=>steps.push(vocabQ(i,1,r)));
-    (p.extra||[]).forEach(id=>steps.push(fromBank(id,r)));
-    steps.push({t:"micro",id:p.write});
+    spellSteps(4,r).forEach(s=>steps.push(s));
   }
   if(p.type==="core"&&B){
-    p.noun.forEach(id=>steps.push(fromBank(id,r)));
-    p.fix.forEach(n=>steps.push(fromBank("h"+n,r)));
+    p.noun.slice(0,2).forEach(id=>steps.push(fromBank(id,r)));
+    p.fix.slice(0,2).forEach(n=>steps.push(fromBank("h"+n,r)));
+    buildSents(2,r).forEach(s=>steps.push(s));
+    transSteps(writes?2:3,r).forEach(s=>steps.push(s));
+    if(writes)steps.push({t:"micro",id:p.write});
+  }
+  if(p.type==="core"&&part==="C"){
     const rd=READ[p.read],ctx={kind:"read",title:rd.title,text:rd.text};
     rd.q.concat([RX[p.read].q]).forEach((q,k)=>{const o=shuffle(q[1],r);steps.push(mk("reading","पठन · Reading",q[0],o,o.indexOf(q[1][0]),"",{ctx,first:k===0}));});
     steps.push({t:"sa",skill:"reading",prompt:RX[p.read].sa[0],model:RX[p.read].sa[1],ctx});
+    topic();
   }
   if(p.type==="listen"&&A){
-    weakest(prev,5,r).forEach((i,k)=>steps.push(vocabQ(i,k%2?1:2,r)));
-    (p.noun||[]).forEach(id=>steps.push(fromBank(id,r)));
-    (p.fix||[]).forEach(n=>steps.push(fromBank("f"+n,r)));
-    reviewItems(day,3,r).forEach(id=>steps.push(fromBank(id,r)));
+    weakest(prev,4,r).forEach((i,k)=>steps.push(vocabQ(i,k%2?1:2,r)));
+    spellSteps(4,r).forEach(s=>steps.push(s));
   }
   if(p.type==="listen"&&B){
     p.clips.forEach(id=>{const c=LISTEN[id];c.q.forEach((q,k)=>{const o=shuffle(q[1],r);steps.push(mk("listening","श्रवण · Listening",q[0],o,o.indexOf(q[1][0]),"",{ctx:{kind:"listen",id,intro:c.intro,text:c.text},first:k===0}));});});
+    (p.fix||[]).slice(0,2).forEach(n=>steps.push(fromBank("f"+n,r)));
   }
+  if(p.type==="listen"&&part==="C")topic();
   if(p.type==="write"&&A){
-    weakest(prev,4,r).forEach((i,k)=>steps.push(vocabQ(i,k%2?2:1,r)));
-    reviewItems(day,3,r).forEach(id=>steps.push(fromBank(id,r)));
+    spellSteps(4,r).forEach(s=>steps.push(s));
+    transSteps(3,r).forEach(s=>steps.push(s));
     steps.push({t:"plan",id:p.big});
   }
   if(p.type==="write"&&B)steps.push({t:"big",id:p.big});
+  if(p.type==="write"&&part==="C")topic();
   if(p.type==="mock"&&A){
     const m=MATCH[p.match];
     m.q.forEach((q,k)=>steps.push(mk("reading","पठन · Reading: matching",q[0],["A","B","C","D"],q[1],m.parts[q[1]][1]+" ("+m.parts[q[1]][0]+")",{ctx:{kind:"match",title:m.title,intro:m.intro,parts:m.parts},first:k===0,inline:true})));
-    reviewItems(day,4,r).forEach(id=>steps.push(fromBank(id,r)));
   }
   if(p.type==="mock"&&B){
-    weakest(prev,6,r).forEach((i,k)=>steps.push(vocabQ(i,[1,2,0][k%3],r)));
-    reviewItems(day,6,r).forEach(id=>steps.push(fromBank(id,r)));
+    buildSents(2,r).forEach(s=>steps.push(s));
+    transSteps(3,r).forEach(s=>steps.push(s));
+    spellSteps(4,r).forEach(s=>steps.push(s));
   }
+  if(p.type==="mock"&&part==="C"){weakest(prev,4,r).forEach((i,k)=>steps.push(vocabQ(i,[1,2,0][k%3],r)));topic();}
   return steps;}
 const TOPICLINE=["शब्द खोज: विषय चुनो","Word explorer: pick a topic, guess 6 words, then test yourself","4 min"];
-function planLines(day,part){const p=PLAN[day-1],A=part==="A";
-  if(part==="X"||part==="C")return [TOPICLINE];
-  if(p.type==="core")return A?[["इकाई के शब्द","5 school-unit words: guess, learn, test","3 min"],["दो-तीन वाक्य लिखो","Write 2 or 3 sentences","3 min"]]
-    :[["व्याकरण और वाक्य","Nouns, then harder sentences: right form or wrong word","4 min"],["पठन: "+READ[p.read].title,"Read a short text: 4 questions and 1 written answer","5 min"]];
-  if(p.type==="listen")return A?[["दोहराव","Word and grammar revision","5 min"]]:[["श्रवण: तीन छोटे अंश","Listen to 3 short clips, 6 questions","7 min"]];
-  if(p.type==="write")return A?[["दोहराव","Revision, 7 questions","2 min"],["योजना बनाओ","Plan your "+BIG[p.big].kind+": one idea per point","3 min"]]:[[BIG[p.big].kind+" लिखो","Write 120–160 words","10 min"]];
-  return A?[["पठन: मिलान ("+MATCH[p.match].title+")","Match 6 statements to 4 speakers","6 min"],["दोहराव","Grammar revision, 4 questions","2 min"]]:[["इकाई के शब्द","Unit words test, 6 questions","2 min"],["दोहराव","Grammar revision, 6 questions","3 min"]];}
+const SPELLLINE=["वर्तनी","Spelling: pick it, then type it — 4 words","2 min"];
+function planLines(day,part){const p=PLAN[day-1],A=part==="A",B=part==="B",writes=day%2===1;
+  if(part==="X")return [TOPICLINE];
+  if(p.type==="core")return A?[["इकाई के शब्द","5 school-unit words: guess, learn, test","4 min"],SPELLLINE]
+    :B?[["व्याकरण और वाक्य","Nouns and harder sentences, 4 questions","2 min"],["वाक्य बनाओ","Build sentences from scrambled words","2 min"],["वाक्य बदलो","Change the sentence: type the right form","2 min"]].concat(writes?[["कॉपी में लिखो","Write 2 or 3 sentences by hand","4 min"]]:[])
+    :[["पठन: "+READ[p.read].title,"Read a short text: 4 questions and 1 written answer","5 min"],["शब्द खोज","Word explorer: 3 new words from a topic you pick","2 min"]];
+  if(p.type==="listen")return A?[["शब्द दोहराव","Word revision, 4 questions","2 min"],SPELLLINE]:B?[["श्रवण: तीन छोटे अंश","Listen to 3 short clips, 6 questions","7 min"]]:[TOPICLINE];
+  if(p.type==="write")return A?[SPELLLINE,["वाक्य बदलो","Change the sentence, 3 questions","2 min"],["योजना बनाओ","Plan your "+BIG[p.big].kind+": one idea per point","3 min"]]
+    :B?[[BIG[p.big].kind+" कॉपी में लिखो","Write 120–160 words by hand, 25 minutes","25 min"]]:[TOPICLINE];
+  return A?[["पठन: मिलान ("+MATCH[p.match].title+")","Match 6 statements to 4 speakers","6 min"]]
+    :B?[["वाक्य बनाओ और बदलो","Build and change sentences, 5 questions","4 min"],SPELLLINE]:[["इकाई के शब्द","Unit word test, 4 questions","2 min"],TOPICLINE];}
 /* ============ SPEECH ============ */
 let voice=null;
 function findVoice(){try{const vs=speechSynthesis.getVoices();voice=vs.find(v=>/^hi/i.test(v.lang))||null;}catch(e){}}
@@ -870,6 +1107,7 @@ function recomputeSkills(){S.skills={};S.log.forEach(l=>{for(const k in l.sc){co
 function mergeState(R){if(!R||R.v!==1)return;
   if((R.log||[]).length>S.log.length)S.missed=R.missed||{};
   for(const k in (R.parts||{}))if(!S.parts[k]||R.parts[k].date>S.parts[k].date)S.parts[k]=R.parts[k];
+  for(const k in (R.sp||{}))if(!S.sp[k]||R.sp[k][1]>S.sp[k][1])S.sp[k]=R.sp[k];
   for(const k in (R.tw||{}))if(!S.tw[k]||R.tw[k][1]>S.tw[k][1])S.tw[k]=R.tw[k];
   for(const k in (R.tseen||{})){const a=S.tseen[k]||(S.tseen[k]=[]);R.tseen[k].forEach(i=>{if(!a.includes(i))a.push(i);});}
   for(const k in (R.planNotes||{}))if(!S.planNotes[k])S.planNotes[k]=R.planNotes[k];
@@ -883,7 +1121,7 @@ function mergeState(R){if(!R||R.v!==1)return;
   recomputeSkills();}
 function schedulePush(){if(!SYNC.url||!SYNC.key)return;SYNC.dirty=true;clearTimeout(SYNC.t);SYNC.t=setTimeout(push,1500);}
 async function push(){if(!SYNC.url||!SYNC.key||SYNC.busy||!SYNC.dirty)return;SYNC.busy=true;SYNC.dirty=false;
-  try{await rpc({op:"set",path:DOC,data:Object.assign({},S,{cur:null,report:report(),streak:streak(),topics:topicSummary(),pushed:Date.now()})});setStatus("Synced "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}));}
+  try{await rpc({op:"set",path:DOC,data:Object.assign({},S,{cur:null,report:report(),streak:streak(),topics:topicSummary(),spelling:spellSummary(),spellBad:spellBad(),pushed:Date.now()})});setStatus("Synced "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}));}
   catch(e){SYNC.dirty=true;setStatus("Offline: saved on this device, will sync later");}
   finally{SYNC.busy=false;}}
 async function pull(){if(!SYNC.url||!SYNC.key)return;
@@ -969,7 +1207,7 @@ function head(){const n=sess.steps.length,i=S.cur.i;return `<div class="row betw
 function bindQuit(){const q=document.getElementById("quit");if(q)q.onclick=quit;}
 
 function renderStep(){const st=sess.steps[S.cur.i];if(!st)return finish();
-  if(st.t==="topic")return stepTopic(st);if(st.t==="words")return stepWords(st);if(st.t==="q")return stepQ(st);if(st.t==="micro")return stepMicro(st);if(st.t==="sa")return stepSA(st);if(st.t==="plan")return stepPlan(st);return stepBig(st);}
+  if(st.t==="topic")return stepTopic(st);if(st.t==="words")return stepWords(st);if(st.t==="q")return stepQ(st);if(st.t==="micro")return stepMicro(st);if(st.t==="sa")return stepSA(st);if(st.t==="type")return stepType(st);if(st.t==="build")return stepBuild(st);if(st.t==="plan")return stepPlan(st);return stepBig(st);}
 function stepSA(st){app.innerHTML=`<section class="card stack">${head()}<div class="tag">पठन · Reading: short answer</div>${ctxHtml(st.ctx)}
     <div><p class="prompt">${esc(st.prompt)}<button class="btn ghost small" id="enhelp" style="display:block;margin-top:8px">English help</button></p>
     <p>एक शब्द या छोटे वाक्यांश में उत्तर लिखो।<span class="enl">Answer in Hindi, in one word or a short phrase, as in exam Exercise 1. Type it, or write it in your notebook and then check.</span></p></div>
@@ -1025,34 +1263,6 @@ function stepQ(st){app.innerHTML=`<section class="card stack">${head()}
 
 const KB_HELP=`<details class="small muted"><summary>How to type in Hindi</summary><p>Add a Hindi keyboard once: on a phone, Settings → Keyboard → add Hindi; on Windows, Settings → Language → add Hindi (Phonetic); on a Mac, Keyboard → Input Sources → Hindi – Transliteration. Then type the sounds in English letters and pick the Hindi word. Writing in your notebook is also fine, since the exam is handwritten.</p></details>`;
 const words=s=>(s.trim().match(/\S+/g)||[]).length;
-function stepMicro(st){const m=MICRO[st.id];app.innerHTML=`<section class="card stack">${head()}<div class="tag">लेखन · Writing: short sentences</div><p class="prompt">${esc(m[0])}<span class="enl">${esc(en(m[0]))}</span></p>
-    <textarea id="txt" placeholder="यहाँ हिंदी में लिखो… (write in Hindi here)">${esc(S.cur.draft||"")}</textarea>
-    <label class="check"><input type="checkbox" id="paper"> <span>मैंने कॉपी में लिखा है <span class="muted small">(written in my notebook)</span></span></label>${KB_HELP}
-    <div><button class="btn" id="reveal">नमूना उत्तर देखो · Show a sample answer</button></div><div id="after"></div></section>`;
-  bindQuit();const txt=document.getElementById("txt");txt.oninput=()=>{S.cur.draft=txt.value;save();};
-  document.getElementById("reveal").onclick=()=>{document.getElementById("after").innerHTML=`<div class="stack"><div class="model"><h3>नमूना उत्तर · Sample answer</h3><p style="font-size:19px">${esc(m[1])}</p></div>
-      <div><h3>अपने वाक्य जाँचो · Check your sentences</h3>${MICRO_CHECK.map((c,k)=>`<label class="check"><input type="checkbox" id="mc${k}"> <span>${esc(c)}<span class="enl">${esc(en(c))}</span></span></label>`).join("")}</div>
-      <div><button class="btn primary" id="done">हो गया · Done</button> <span class="muted small" id="need"></span></div></div>`;
-    document.getElementById("done").onclick=()=>{const paper=document.getElementById("paper").checked;if(!paper&&words(txt.value)<3){document.getElementById("need").textContent="Write at least one sentence first, or tick the notebook box.";return;}
-      const checks=MICRO_CHECK.filter((c,k)=>document.getElementById("mc"+k).checked).length;
-      S.writing.push({day:sess.day,kind:"micro",prompt:m[0],text:txt.value.trim(),paper,checks:checks+"/"+MICRO_CHECK.length,date:today()});
-      (S.cur.sc.writing||(S.cur.sc.writing=[0,0]))[0]++;S.cur.sc.writing[1]++;advance();};};}
-function stepBig(st){const b=BIG[st.id];app.innerHTML=`<section class="card stack">${head()}<div><div class="tag">लेखन · Writing: ${esc(b.kind)}</div><p class="muted small">${esc(b.exam)}</p></div>
-    <p class="prompt">${esc(b.task)}<span class="enl">${esc(en(b.task))}</span></p><ul class="plain">${b.points.map(p=>`<li>${esc(p)}<span class="enl">${esc(en(p))}</span></li>`).join("")}</ul>
-    ${S.planNotes[st.id]?`<div class="model"><h3>तुम्हारी योजना · Your plan</h3><p style="white-space:pre-wrap">${esc(S.planNotes[st.id])}</p></div>`:""}
-    <p>लगभग 120–160 शब्दों में लिखिए।<span class="enl">Write about 120–160 words. Cover all three points.</span></p>
-    <textarea id="txt" style="min-height:260px" placeholder="यहाँ हिंदी में लिखो… (write in Hindi here)">${esc(S.cur.draft||"")}</textarea>
-    <div class="row between"><span class="chip num" id="wc">0 शब्द</span><label class="check"><input type="checkbox" id="paper"> <span>मैंने कॉपी में लिखा है <span class="muted small">(in my notebook)</span></span></label></div>${KB_HELP}
-    <div><h3>जमा करने से पहले जाँचो · Check before you submit</h3>${b.check.map((c,k)=>`<label class="check"><input type="checkbox" id="bc${k}"> <span>${esc(c)}<span class="enl">${esc(en(c))}</span></span></label>`).join("")}</div>
-    <div><button class="btn primary" id="done">जमा करो · Submit</button> <span class="muted small" id="need"></span></div>
-    <p class="muted small">Your typed answer goes into the progress report, so it can be marked for content (6) and language (9). If you wrote on paper, show it to a parent.</p></section>`;
-  bindQuit();const txt=document.getElementById("txt"),wc=document.getElementById("wc");const upd=()=>{wc.textContent=words(txt.value)+" शब्द · words";};upd();
-  txt.oninput=()=>{S.cur.draft=txt.value;upd();save();};
-  document.getElementById("done").onclick=()=>{const paper=document.getElementById("paper").checked;if(!paper&&words(txt.value)<40){document.getElementById("need").textContent="You have "+words(txt.value)+" words. Write at least 40, or tick the notebook box.";return;}
-    const checks=b.check.filter((c,k)=>document.getElementById("bc"+k).checked).length;
-    S.writing.push({day:sess.day,kind:b.kind,prompt:b.task,text:txt.value.trim(),paper,words:words(txt.value),checks:checks+"/"+b.check.length,date:today()});
-    (S.cur.sc.writing||(S.cur.sc.writing=[0,0]))[0]++;S.cur.sc.writing[1]++;advance();};}
-
 function finish(){tick();const c=S.cur,key=c.day;if(key==="A")return finishAssess();const day=parseInt(key),part=key.slice(-1);
   for(const k in c.sc){const s=S.skills[k]||(S.skills[k]=[0,0]);s[0]+=c.sc[k][0];s[1]+=c.sc[k][1];}
   const rec={date:today(),secs:c.secs,sc:c.sc,wrong:c.wrong.slice(0,12),readInstead:c.readInstead||0,enHelp:c.enHelp||0,sa:c.sa||[]};
@@ -1082,6 +1292,9 @@ function report(){const L=[];const secs=S.log.reduce((s,l)=>s+l.secs,0);
   Object.keys(SK).forEach(k=>{const v=S.skills[k];if(v)L.push("- "+SK[k][1]+": "+(k==="writing"?v[0]+" pieces":v[0]+"/"+v[1]+" ("+Math.round(100*v[0]/v[1])+"%)"));});
   L.push("");L.push("SESSIONS");
   S.log.forEach(l=>L.push("- Day "+l.day+(l.part||"")+" ("+PLAN[l.day-1].type+") "+l.date+" · "+Math.max(1,Math.round(l.secs/60))+" min · "+Object.keys(l.sc).map(k=>k+" "+l.sc[k][0]+"/"+l.sc[k][1]).join(", ")+(l.topic?" · topic "+TMAP[l.topic].en:"")+(l.guess?" · guessed "+l.guess[0]+"/"+l.guess[1]:"")+(l.readInstead?" · read the listening text "+l.readInstead+"x":"")+(l.enHelp?" · used English help "+l.enHelp+"x":"")));
+  const spk=Object.keys(S.sp);if(spk.length){const by={};spk.forEach(i=>{const t=SPELL[i][5],b=by[t]||(by[t]=[0,0]);b[0]+=S.sp[i][0];b[1]+=S.sp[i][1];});
+    L.push("");L.push("SPELLING (by confusion type)");for(const t in by)L.push("- "+SPTYPE[t]+": "+by[t][0]+"/"+by[t][1]);
+    const bad=spk.filter(i=>S.sp[i][1]&&S.sp[i][0]/S.sp[i][1]<0.8).map(i=>SPELL[i][0]);if(bad.length)L.push("- Still getting wrong: "+bad.join(", "));}
   const ts=topicSummary().filter(t=>t.seen);if(ts.length){L.push("");L.push("WORD EXPLORER (words met, test score)");ts.forEach(t=>L.push("- "+t.en+": "+t.seen+"/"+t.of+" words"+(t.t?", tests "+t.c+"/"+t.t:"")));
     const weak=[];TOPICS.forEach(t=>t.w.forEach((w,i)=>{const s=S.tw[t.id+":"+i];if(s&&s[1]&&s[0]/s[1]<0.7)weak.push(w[0]);}));if(weak.length)L.push("- Topic words to revise: "+weak.join(", "));}
   const ww=weakWords();if(ww.length){L.push("");L.push("WEAK WORDS: "+ww.join(", "));}
@@ -1089,7 +1302,10 @@ function report(){const L=[];const secs=S.log.reduce((s,l)=>s+l.secs,0);
   const wr=S.log.flatMap(l=>l.wrong||[]);if(wr.length){L.push("");L.push("RECENT MISTAKES");wr.slice(-20).forEach(w=>L.push("- "+w));}
   const sas=S.log.flatMap(l=>(l.sa||[]).map(x=>[l.day+(l.part||"")].concat(x)));if(sas.length){L.push("");L.push("SHORT ANSWERS (typed answer vs model, self-marked)");sas.forEach(x=>L.push("- Day "+x[0]+": "+x[1]+" | typed: "+(x[2]||"(nothing typed)")+" | model: "+x[3]+" | said "+(x[4]?"right":"wrong")));}
   if(S.comments.length){L.push("");L.push("STUDENT COMMENTS");S.comments.forEach(c=>L.push("- "+c.date+" (day "+c.day+"): "+c.text));}
-  if(S.writing.length){L.push("");L.push("WRITING (please mark)");S.writing.forEach(w=>{L.push("- Day "+w.day+" · "+w.kind+" · "+w.date+" · self-check "+w.checks+(w.words?" · "+w.words+" words":"")+(w.paper?" · written on paper":""));L.push("  Task: "+w.prompt);if(w.text)L.push("  Answer: "+w.text);});}
+  const aw=S.writing.filter(w=>w.awaiting);
+  if(aw.length){L.push("");L.push("HANDWRITTEN PIECES AWAITING A PHOTO ("+aw.length+") — send these photos to Claude");aw.forEach(w=>L.push("- Day "+w.day+" · "+w.kind+" · written "+w.date+(w.words?" · "+w.words+" words":"")+" · Task: "+w.prompt));}
+  const old=S.writing.filter(w=>!w.awaiting);
+  if(old.length){L.push("");L.push("EARLIER WRITING");old.forEach(w=>{L.push("- Day "+w.day+" · "+w.kind+" · "+w.date+(w.words?" · "+w.words+" words":"")+(w.paper?" · on paper":""));L.push("  Task: "+w.prompt);if(w.text)L.push("  Answer: "+w.text);});}
   return L.join("\n");}
 function renderProgress(){const keys=Object.keys(SK).filter(k=>S.skills[k]);const secs=S.log.reduce((s,l)=>s+l.secs,0);const ww=weakWords();
   app.innerHTML=`<section class="card stack"><div class="row between"><h3>कौशल · Skills so far</h3><span class="muted small">${S.log.length} sessions · ${Math.round(secs/60)} min · ${streak()} day streak</span></div>
@@ -1120,7 +1336,7 @@ function renderWords(){const groups=PLAN.map((p,i)=>[i+1,p.vocab]).filter(g=>g[1
 
 const hot=window.claude&&window.claude.hot;
 try{hot&&hot.snapshot&&hot.snapshot(()=>S);}catch(e){}
-function boot(d){if(d&&d.v===1&&!hadLocal)S=Object.assign(S,d);if(!Array.isArray(S.comments))S.comments=[];if(!S.parts)S.parts={};if(!S.planNotes)S.planNotes={};if(!S.tw)S.tw={};if(!S.tseen)S.tseen={};render();initSync();}
+function boot(d){if(d&&d.v===1&&!hadLocal)S=Object.assign(S,d);if(!Array.isArray(S.comments))S.comments=[];if(!S.parts)S.parts={};if(!S.planNotes)S.planNotes={};if(!S.tw)S.tw={};if(!S.tseen)S.tseen={};if(!S.sp)S.sp={};render();initSync();}
 if(hot&&hot.ready){try{hot.ready(boot);}catch(e){boot();}}else boot(hot&&hot.data);
 </script>
 </body>
