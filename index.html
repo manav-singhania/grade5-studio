@@ -15,7 +15,7 @@
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <script src="config.js"></script>
-<script>window.__G5_BUILD__='2026-12-31.1530';</script>
+<script>window.__G5_BUILD__='2027-01-02.1330';</script>
 <style>html,body{margin:0}img{max-width:100%}[hidden]{display:none!important}</style>
 </head>
 <body>
@@ -720,7 +720,7 @@ const T = (() => {
     {name:'trill', vf:'tr', desc:'tr sign: rapid alternation with the note above'},
     {name:'upper mordent', vf:'mordent', desc:'short zigzag without a line: note – note above – note'},
     {name:'lower mordent', vf:'mordent_inverted', desc:'zigzag with a vertical line through it: note – note below – note'},
-    {name:'turn', vf:'turn', desc:'S-shaped sign on its side: note above – note – note below – note'},
+    {name:'upper turn', vf:'turn', desc:'S-shaped sign on its side (ABRSM calls it an upper turn): note above – note – note below – note'},
     {name:'acciaccatura', grace:{slash:true}, desc:'small grace note with a stroke through its stem, played as quickly as possible'},
     {name:'appoggiatura', grace:{slash:false}, desc:'small grace note without a stroke, taking part of the main note’s value'}
   ];
@@ -730,7 +730,7 @@ const T = (() => {
       case 'trill': return {notes:[n(main),n(up),n(main),n(up),n(main),n(up),n(main),n(up)], beams:[[0,3],[4,7]], text:'main note and the note above alternate rapidly for the whole value'};
       case 'upper mordent': return {notes:[n(main),n(up),e(main),{keys:[main],dur:'q'}], beams:[[0,2]], text:'main – note above – main, then hold'};
       case 'lower mordent': return {notes:[n(main),n(dn),e(main),{keys:[main],dur:'q'}], beams:[[0,2]], text:'main – note below – main, then hold'};
-      case 'turn': return {notes:[n(up),n(main),n(dn),n(main),{keys:[main],dur:'q'}], beams:[[0,3]], text:'note above – main – note below – main'};
+      case 'upper turn': return {notes:[n(up),n(main),n(dn),n(main),{keys:[main],dur:'q'}], beams:[[0,3]], text:'note above – main – note below – main'};
       case 'acciaccatura': return {notes:[{keys:[main], dur:'h', grace:{keys:[up], slash:true}}], text:'crushed in as fast as possible before the beat (or on it)'};
       default: return {notes:[{keys:[up], dur:'q'},{keys:[main], dur:'q'}], text:'the grace note takes HALF the main note’s value (two-thirds if the main note is dotted)'};
     } }
@@ -748,7 +748,7 @@ const T = (() => {
     const o = pick(ORN.filter(x=>!x.grace)); const main = pick(['e/4','g/4','b/4','d/5']); const r = realise(o, main);
     const others = shuffle(ORN.filter(x=>x!==o).map(x=>x.name)).slice(0,3);
     return { topic:'t9', sub:'Trill, mordents, turn', prompt:'This ornament has been written out in full. Which ornament is it?', stave:{clef:'treble', notes:r.notes, beams:r.beams||[], alt:'written-out '+o.name}, options: shuffle([o.name, ...others]), answer: o.name,
-      explain:`Written out, the ${o.name} is played as: ${r.text}. Clues: a trill keeps alternating with the note above; an upper mordent is note–above–note (3 quick notes); a lower mordent is note–below–note; a turn goes above–note–below–note.`,
+      explain:`Written out, the ${o.name} is played as: ${r.text}. Clues: a trill keeps alternating with the note above; an upper mordent is note–above–note (3 quick notes); a lower mordent is note–below–note; an upper turn goes above–note–below–note.`,
       explainStaves:[{caption:`The sign for the ${o.name}.`, spec:{clef:'treble', notes:[{keys:[main], dur:'h', orn:o.vf}], alt:o.desc}}] };
   }
   // ---------- Q10 instruments & voices ----------
@@ -797,8 +797,8 @@ const T = (() => {
     ['adagio','slow'],['allegro','fast, lively'],['andante','at a walking pace'],['moderato','at a moderate speed'],['lento','slow'],['largo','slow and stately'],['presto','very fast'],['vivace','lively, quick'],['allegretto','fairly fast (slower than allegro)'],['grave','very slow, solemn'],['larghetto','rather slow (less slow than largo)'],
     ['a tempo','back to the original speed'],['rallentando (rall.)','gradually getting slower'],['ritenuto (rit./riten.)','held back (immediately slower)'],['accelerando (accel.)','gradually getting faster'],['rubato','with some freedom of time'],['meno mosso','less movement, slower'],['più mosso','more movement, faster'],['poco a poco','little by little'],['allargando','broadening, getting slower and fuller'],['stringendo','gradually getting faster, pressing on'],['affrettando','hurrying'],
     ['crescendo (cresc.)','gradually getting louder'],['diminuendo (dim.)','gradually getting quieter'],['sforzando (sf, sfz)','forced, accented'],['rinforzando (rf, rfz)','reinforcing (a sudden stress)'],['smorzando (smorz.)','dying away'],['morendo','dying away'],['perdendosi','dying away, losing itself'],['calando','getting softer and slower'],['subito','suddenly'],['sotto voce','in an undertone'],
-    ['legato','smoothly'],['staccato','detached'],['tenuto','held'],['cantabile','in a singing style'],['dolce','sweet, soft'],['espressivo','expressive'],['grazioso','gracefully'],['leggiero','lightly'],['maestoso','majestic'],['marcato','marked, accented'],['pesante','heavy'],['risoluto','bold, strong'],['scherzando','playful, joking'],['semplice','simple, plain'],['tranquillo','calm'],['agitato','agitated'],['animato','animated, lively'],['energico','energetic'],['sostenuto','sustained'],['giocoso','playful, merry'],['mesto','sad'],['deciso','with determination'],['nobilmente','nobly'],['triste','sad'],['con brio','with vigour'],['con moto','with movement'],['con forza','with force'],['con sordino','with mute'],['senza','without'],['sempre','always'],['simile','in the same way'],['segue','go straight on'],['attacca','go on at once'],['ad libitum (ad lib.)','at choice, freely'],['ossia','or, alternatively'],['da capo (D.C.)','repeat from the beginning'],['dal segno (D.S.)','repeat from the sign'],['fine','the end'],['tre corde','three strings (release the soft pedal)'],['una corda','one string (use the soft pedal)'],['tempo giusto','in strict time'],['tempo comodo','at a comfortable speed'],['mosso','movement, moving'],['assai','very'],['molto','very, much'],['non troppo','not too much'],['quasi','as if, almost'],['ben','well'],['mano destra (m.d.)','right hand'],['mano sinistra (m.s.)','left hand'],
-    ['vite (French)','quick'],['lent (French)','slow'],['modéré (French)','at a moderate speed'],['cédez (French)','yield, relax the speed'],['en dehors (French)','prominent (bring out)'],['douce (French)','sweet'],['langsam (German)','slow'],['schnell (German)','fast'],['mäßig (German)','at a moderate speed'],['lebhaft (German)','lively'],['ruhig (German)','peaceful'],['mit Ausdruck (German)','with expression'],['ohne (German)','without'],['wenig (German)','a little'],['etwas (German)','somewhat, rather'],['bewegt (German)','with movement, agitated']
+    ['legato','smoothly'],['staccato','detached'],['tenuto','held'],['cantabile','in a singing style'],['dolce','sweet, soft'],['espressivo','expressive'],['grazioso','gracefully'],['leggiero','lightly'],['maestoso','majestic'],['marcato','marked, accented'],['pesante','heavy'],['risoluto','bold, strong'],['scherzando','playful, joking'],['semplice','simple, plain'],['tranquillo','calm'],['agitato','agitated'],['animato','animated, lively'],['energico','energetic'],['sostenuto','sustained'],['giocoso','playful, merry'],['mesto','sad'],['deciso','with determination'],['nobilmente','nobly'],['triste','sad'],['con brio','with vigour'],['con moto','with movement'],['con forza','with force'],['con sordino','with mute'],['senza','without'],['sempre','always'],['simile','in the same way'],['segue','go straight on'],['attacca','go on at once'],['ad libitum (ad lib.)','at choice, freely'],['ossia','or, alternatively'],['da capo (D.C.)','repeat from the beginning'],['dal segno (D.S.)','repeat from the sign'],['fine','the end'],['tre corde','three strings (release the soft pedal)'],['una corda','one string (use the soft pedal)'],['tempo giusto','in strict time'],['tempo comodo','at a comfortable speed'],['mosso','movement, moving'],['assai','very'],['molto','very, much'],['non troppo','not too much'],['quasi','as if, almost'],['ben','well'],['mano destra (m.d.)','right hand'],['mano sinistra (m.s.)','left hand'],['largamente','broadly'],['con anima','with feeling, with spirit'],['dolente','sad, mournful'],['doloroso','sorrowful'],['lacrimoso','tearful'],['sonoro','resonant, with a rich tone'],['niente','nothing (fading to silence)'],['l’istesso tempo','at the same speed (as before)'],['volti subito (V.S.)','turn the page quickly'],['prima volta','first time'],['seconda volta','second time'],['alla marcia','in the style of a march'],['pochissimo','very little'],['mezza voce','at half voice, restrained'],['ritmico','rhythmically'],['teneramente','tenderly'],['vigoroso','vigorously'],['spiritoso','spirited'],['amoroso','lovingly'],['brillante','brilliant, sparkling'],['comodo','convenient, easy (tempo comodo = comfortable speed)'],['delicato','delicately'],['sempre legato','always smooth'],
+    ['vite (French)','quick'],['lent (French)','slow'],['modéré (French)','at a moderate speed'],['cédez (French)','yield, relax the speed'],['en dehors (French)','prominent (bring out)'],['douce (French)','sweet'],['langsam (German)','slow'],['schnell (German)','fast'],['mäßig (German)','at a moderate speed'],['lebhaft (German)','lively'],['ruhig (German)','peaceful'],['mit Ausdruck (German)','with expression'],['ohne (German)','without'],['wenig (German)','a little'],['etwas (German)','somewhat, rather'],['bewegt (German)','with movement, agitated'],['retenu (French)','held back'],['très (French)','very (French)'],['un peu (French)','a little (French)'],['vif (French)','lively (French)'],['lentement (French)','slowly (French)'],['sehr (German)','very (German)'],['zart (German)','tender, delicate'],['traurig (German)','sad (German)'],['süss (German)','sweet (German)'],['nicht (German)','not'],['rasch (German)','quick (German)'],['voll (German)','full']
   ];
   const TEMPO_LADDER = ['grave','largo','larghetto','lento','adagio','andante','moderato','allegretto','allegro','vivace','presto'];
   const DYN_LADDER = ['pp','p','mp','mf','f','ff'];
@@ -1059,7 +1059,174 @@ const T = (() => {
       explain:`${key}: key signature ${sigDesc(maj.sig)}${minor?` (find the relative major first: ${rel} minor → ${maj.name} major)`:''}; tonic triad ${rightTr.tones.map(noteName).join('–')}. The student wrote ${sigDesc(sigKey.sig)} and ${tr.tones.map(noteName).join('–')}. Two-step check every time: (1) count the sharps/flats for the key, (2) the triad's bottom note must be the key's tonic, with notes 1–3–5 all on lines or all in spaces.` };
   }
 
-  const GEN = { t1:[qKeySig,qKeySig,qKeySig,qMinorScale,qCircle,qMelodyKey,qEnharmKey,qAltoKeyTriad,qAltoCheck,qBuildMinor,qBuildMinor], t2:[qClefNote,qClefNote,qClefNote,qClefRewrite,qEnharmNote], t3:[qTimeSig,qTimeSig,qDivision,qNoteValue,qNoteValue,qRewrite], t4:[qChromatic,qChromaticError], t5:[qInterval,qBuildInterval], t6:[qDegree], t7:[qChord,qBuildChord,qCadence,qBuildChord], t8:[qTransposition,qTransCheck,qTransCheck], mic:[qMusicContext], t9:[qOrnament,qOrnament,qOrnamentWritten], t10:[qInstrument], t11:[qTerm,qTerm,qTerm,qSign,qSign] };
+  // ===================== 2 Jan: questions built from the marks lost on ABRSM's official sample paper (49/75) =====================
+  function ivBetween(a, b){ const lo = midi(a)<=midi(b) ? a : b, hi = lo===a ? b : a; const n = (hi.oct*7+LETTERS.indexOf(hi.letter)) - (lo.oct*7+LETTERS.indexOf(lo.letter)) + 1; const semis = midi(hi)-midi(lo);
+    const s = n>8 ? n-7 : n; if (n<1 || n>15) return null; const base = SEMI[s] + (n>8?12:0); const d = semis-base; let q;
+    if (PERFECT(s)) q = d===0?'perfect':d===1?'augmented':d===-1?'diminished':null; else q = d===0?'major':d===-1?'minor':d===1?'augmented':d===-2?'diminished':null;
+    if (!q) return null; return { n, semis, q, name: n===8 ? q+' octave' : q+' '+ORD(n) }; }
+  // --- 1.1(b): a bar mixing double dots, triplets and rests → which time signature?
+  const RB_BEATS = [
+    {d:['q'], txt:'a crotchet'},
+    {d:['8dd','32'], b:[[0,1]], txt:'a double-dotted quaver + a demisemiquaver (= 1 crotchet)'},
+    {d:['8','16','16','16'], b:[[0,3]], t:[[1,3]], txt:'a quaver + a triplet of 3 semiquavers (the triplet = 1 quaver)'},
+    {d:['8','8','8'], b:[[0,2]], t:[[0,2]], txt:'a quaver triplet (3 in the time of 2 = 1 crotchet)'},
+    {d:['8d','16'], b:[[0,1]], txt:'a dotted quaver + a semiquaver'},
+    {d:['16','16','8'], b:[[0,2]], txt:'2 semiquavers + a quaver'},
+    {d:['8','16r','16'], txt:'a quaver, a semiquaver rest, a semiquaver'},
+    {d:['16','16','16','16'], b:[[0,3]], txt:'4 semiquavers'},
+    {d:['qr'], txt:'a crotchet rest'}
+  ];
+  const RB_TWO = [{d:['h'], txt:'a minim (2 beats)'},{d:['qd','8'], txt:'a dotted crotchet + a quaver (2 beats)'}];
+  function qRhythmBar(){
+    const nb = pick(F() ? [2,3,4] : [2,3,4,4,5]); const beats = []; let used = 0;
+    while (used < nb) { if (nb-used>=2 && Math.random()<0.2) { beats.push(pick(RB_TWO)); used += 2; } else { beats.push(pick(used===0 ? RB_BEATS.filter(x=>x.d[0]!=='qr') : RB_BEATS)); used += 1; } }
+    if (!beats.some(b=>b.t || b.d[0]==='8dd')) { const one = beats.map((b,i)=>i).filter(i=>i>0 && !RB_TWO.includes(beats[i])); if (one.length) beats[pick(one)] = pick(RB_BEATS.filter(x=>x.t || x.d[0]==='8dd')); else if (!RB_TWO.includes(beats[0])) beats[0] = pick(RB_BEATS.filter(x=>x.t || x.d[0]==='8dd')); else return qRhythmBar(); }
+    const notes = [], beams = [], tuplets = []; let k = 0;
+    beats.forEach(b=>{ const off = notes.length; b.d.forEach(d=>{ const rest = d.endsWith('r'); notes.push({keys:[rest?'b/4':PITCH_WALK[k++ % PITCH_WALK.length]], dur:d}); }); (b.b||[]).forEach(([x,y])=>beams.push([off+x, off+y])); (b.t||[]).forEach(([x,y])=>tuplets.push([off+x, off+y])); });
+    const sig = nb+'/4'; const opts = uniq([sig, (nb+1)+'/4', Math.max(2,nb-1)+'/4', nb===2?'6/8':nb===3?'6/8':nb===4?'12/8':'3/4', (nb+2)+'/4']).filter(s=>s!=='1/4').slice(0,4);
+    return { topic:'t3', sub:'Tricky rhythm bars', prompt:'This complete bar has no time signature. Add it up beat by beat — which time signature fits?', stave:{clef:'treble', notes, beams, tuplets, barline:true, width:Math.max(320, 70+notes.length*34), alt:beats.map(b=>b.txt).join(' | ')},
+      options: shuffle(opts), answer: sig,
+      explain:`Bracket the bar into crotchet beats: ${beats.map((b,i)=>`(${i+1}) ${b.txt}`).join('; ')}. That is ${nb} crotchet beats → ${sig}. Traps: a triplet of three notes lasts as long as TWO of them; a double dot adds half and then a quarter of the note.` };
+  }
+  // --- 1.3(b) and rests: note values and how rests are written
+  const NV_FACTS = [
+    ['How many crotchets last as long as a breve?','8',['4','6','16']],
+    ['How many quavers last as long as a double-dotted minim?','7',['6','5','8']],
+    ['How many semiquavers last as long as a double-dotted crotchet?','7',['6','5','8']],
+    ['A double-dotted crotchet equals…','crotchet + quaver + semiquaver',['crotchet + quaver + quaver','crotchet + semiquaver + demisemiquaver','minim + quaver']],
+    ['A quaver triplet (3 quavers marked 3) lasts as long as…','1 crotchet',['3 quavers','1 dotted crotchet','1 minim']],
+    ['How many demisemiquavers last as long as a crotchet?','8',['4','16','6']],
+    ['How many semiquavers last as long as a breve?','32',['16','24','64']],
+    ['In 3/4, a whole bar of silence is written as…','a semibreve rest',['a dotted minim rest','three crotchet rests','a minim rest + a crotchet rest']],
+    ['In 6/8, a whole bar of silence is written as…','a semibreve rest',['two dotted crotchet rests','a dotted minim rest','six quaver rests']],
+    ['In 4/4, silence on beats 2 and 3 only is written as…','two crotchet rests',['a minim rest','a dotted minim rest','a semibreve rest']],
+    ['In 4/4, silence on beats 1 and 2 is written as…','a minim rest',['two crotchet rests','a semibreve rest','a dotted minim rest']],
+    ['In 6/8, silence for one whole beat is written as…','a dotted crotchet rest',['a crotchet rest','a quaver rest','three quaver rests']],
+    ['In 3/8, a whole bar of silence is written as…','a semibreve rest',['a dotted crotchet rest','three quaver rests','a crotchet rest + a quaver rest']],
+    ['Which rest hangs from the 4th line of the stave?','the semibreve rest',['the minim rest','the crotchet rest','the breve rest']],
+    ['Which rest sits on the 3rd (middle) line of the stave?','the minim rest',['the semibreve rest','the crotchet rest','the quaver rest']]
+  ];
+  function qNoteValueFacts(){ const it = pick(NV_FACTS); return { topic:'t3', sub:'Note values & rests', prompt: it[0], options: shuffle([it[1], ...it[2]]), answer: it[1],
+    explain:`${it[1][0].toUpperCase()+it[1].slice(1)}. Ladder: breve = 2 semibreves = 4 minims = 8 crotchets = 16 quavers = 32 semiquavers. A dot adds half; a second dot adds half of that again. Rests: a whole bar's silence is a semibreve rest in any time signature (except 4/2); never write one rest across the middle of a 4/4 bar (beats 2–3).` }; }
+  // --- 5.3: chords in MINOR keys (V and the raised 7th)
+  function minorScaleH(maj){ const sc = majorScale(maj); const m = [5,6,0,1,2,3,4].map(i=>({...sc[i]})); m[6] = {...m[6], acc: m[6].acc+1}; return m; }
+  function qChordMinor(){
+    for (let t=0;t<40;t++){
+      const maj = pick(MAJORS.filter(m=>Math.abs(m.sig)<=(F()?2:4))); const rel = REL_MINOR[maj.name]; const m = minorScaleH(maj); if (m[6].acc>1) continue;
+      const degs = F() ? [0,3,4] : [0,1,3,4]; const deg = pick(degs.concat([4])); const inv = F() ? (Math.random()<0.6?0:rnd(3)) : rnd(3);
+      const tones = [0,2,4].map(k=>m[(deg+k)%7]); const order = tones.slice(inv).concat(tones.slice(0,inv));
+      const clef = pick(['treble','bass']); let oct = clef==='bass' ? 3 : 4; if (['A','B'].includes(order[0].letter)) oct -= 1; let prev = -1; const ns = [];
+      order.forEach((x,i)=>{ const li = LETTERS.indexOf(x.letter); if (i>0 && li <= prev) oct++; prev = li; ns.push({...x, oct}); });
+      const keyAcc = L => accOf(L, maj.sig); const accs = ns.map(n=> n.acc!==keyAcc(n.letter) ? ACC_VF[String(n.acc)] : null);
+      const label = (dg,iv) => `${ROMAN[dg]}${INV[iv]} (${DEGREE_NAMES[dg]}, ${INV_TXT[iv]})`; const correct = label(deg,inv);
+      const alts = []; degs.forEach(dg=>[0,1,2].forEach(iv=>{ if (!(dg===deg&&iv===inv)) alts.push(label(dg,iv)); }));
+      const pref = alts.filter(a=>a.startsWith(ROMAN[deg]) || a.includes(INV_TXT[inv])); const distract = uniq(shuffle(pref).concat(shuffle(alts))).slice(0,3);
+      return { topic:'t7', sub:'Chords in minor keys', prompt:`Key of ${rel} minor. Identify this chord (Roman numeral and inversion).`,
+        stave:{clef, key:vfKey(maj.name), notes:[{keys:ns.map(noteVf), dur:'w', acc:accs}], alt:`notes ${ns.map(noteName).join(' ')} (lowest first) in ${rel} minor`},
+        options: shuffle([correct, ...distract]), answer: correct,
+        explain:`${rel} minor uses the key signature of ${maj.name} major, but chord V always has the RAISED 7th (${noteName(m[6])}). Chords: I = ${[0,2,4].map(k=>noteName(m[k])).join('–')}, IV = ${[3,5,0].map(k=>noteName(m[k])).join('–')}, V = ${[4,6,1].map(k=>noteName(m[k])).join('–')}. These notes stack as ${tones.map(noteName).join('–')}, so the chord is ${ROMAN[deg]}. The LOWEST note is ${noteName(order[0])}, the ${['root','3rd','5th'][inv]} → ${INV[inv]}.` };
+    }
+    return qChord();
+  }
+  // --- 5.2: name the cadence from two written chords (read the bass notes first)
+  function qCadenceChords(){
+    for (let t=0;t<40;t++){
+      const minor = !F() && Math.random()<0.4; const maj = pick(MAJORS.filter(m=>Math.abs(m.sig)<=3)); const sc = minor ? minorScaleH(maj) : majorScale(maj); if (sc.some(x=>Math.abs(x.acc)>1)) continue;
+      const kind = pick(['perfect','perfect','imperfect','imperfect','plagal']); const pair = kind==='perfect' ? [4,0] : kind==='plagal' ? [3,0] : [pick(F()?[0,3]:[0,1,3]),4];
+      const build = (d) => { const tones = [0,2,4].map(k=>sc[(d+k)%7]); const bass = {...tones[0], oct: ['A','B'].includes(tones[0].letter)?2:3}; let oct = 4, prev=-1; const up = [tones[1],tones[2],tones[0]].map(x=>{ const li=LETTERS.indexOf(x.letter); if (prev>=0 && li<=prev) oct++; prev=li; return {...x, oct}; }); return {bass, up, tones}; };
+      const c1 = build(pair[0]), c2 = build(pair[1]); const keyAcc = L => accOf(L, maj.sig); const ac = n => n.acc!==keyAcc(n.letter) ? ACC_VF[String(n.acc)] : null;
+      const kname = minor ? `${REL_MINOR[maj.name]} minor` : `${maj.name} major`;
+      return { topic:'t7', sub:'Cadences', prompt:`Key of ${kname}. The last two chords of a phrase are shown (left hand = bass clef, right hand = treble clef). Name the cadence.`,
+        staves:[{caption:'Right hand', spec:{clef:'treble', key:vfKey(maj.name), width:260, notes:[{keys:c1.up.map(noteVf), dur:'h', acc:c1.up.map(ac)},{keys:c2.up.map(noteVf), dur:'h', acc:c2.up.map(ac)}], alt:'right hand'}},
+                {caption:'Left hand', spec:{clef:'bass', key:vfKey(maj.name), width:260, notes:[{keys:[noteVf(c1.bass)], dur:'h', acc:[ac(c1.bass)]},{keys:[noteVf(c2.bass)], dur:'h', acc:[ac(c2.bass)]}], alt:`bass ${noteName(c1.bass)} then ${noteName(c2.bass)}`}}],
+        options:['perfect','imperfect','plagal'], answer: kind, check:true,
+        explain:`Bass notes first: ${noteName(c1.bass)} then ${noteName(c2.bass)}. In ${kname}, ${noteName(c1.bass)} is degree ${pair[0]+1} → chord ${ROMAN[pair[0]]}; ${noteName(c2.bass)} is degree ${pair[1]+1} → chord ${ROMAN[pair[1]]}. ${ROMAN[pair[0]]}–${ROMAN[pair[1]]} = ${kind} (V–I perfect, IV–I plagal, ending on V imperfect).` };
+    }
+    return qCadence();
+  }
+  // --- 4.3: WRITE a compound interval (trap: writing the simple interval an octave too low)
+  function qBuildCompound(){
+    for (let t=0;t<80;t++){
+      const base = {letter:pick(LETTERS), acc:pick([0,0,1,-1]), oct:pick([3,4])}; if (base.oct===4 && midi(base) > midi({letter:'D',acc:0,oct:4})) continue; if (base.oct===3 && midi(base) < midi({letter:'A',acc:0,oct:3})) continue; if (['F♭','C♭','E♯','B♯'].includes(noteName(base))) continue;
+      const [name, s0, m0] = pick(IVQ.filter(x=>x[1]<=6 && !/augmented 5th|diminished 7th/.test(x[0]))); const steps = s0+7, semis = m0+12;
+      const top = transNote(base, steps, semis); if (Math.abs(top.acc) > 1) continue;
+      const simple = transNote(base, s0, m0); const cands = [simple, {...top, acc:top.acc+1}, {...top, acc:top.acc-1}, transNote(base, steps+1, semis+1), transNote(base, steps-1, semis-1)].filter(c=>Math.abs(c.acc)<=1);
+      const seen = new Set([noteVf(top)]); const wrong = [simple]; seen.add(noteVf(simple)); for (const c of shuffle(cands.slice(1))) { const k = noteVf(c); if (!seen.has(k)) { seen.add(k); wrong.push(c); } if (wrong.length===3) break; }
+      if (wrong.length<3) continue; const tops = shuffle([top, ...wrong]); const ai = tops.indexOf(top);
+      const mk = tp => ({clef:'treble', width:180, notes:[{keys:[noteVf(base), noteVf(tp)], dur:'w', acc:[base.acc?ACC_VF[String(base.acc)]:null, tp.acc?ACC_VF[String(tp.acc)]:null]}], alt:`${noteName(base)} and ${noteName(tp)}`});
+      return { topic:'t5', sub:'Compound intervals', build:true, prompt:`Which stave shows a compound ${name} above ${noteName(base)}?`, staves: optStaves(tops.map(mk)), optGrid:true, options: ABCD.slice(), answer: ABCD[ai],
+        explain:`Step 1: a ${name} above ${noteName(base)} is ${noteName(simple)}. Step 2: compound = one octave higher still, so the answer is the ${noteName(top)} more than an octave above. The trap (Aryav’s mistake on the sample paper): stopping at step 1.` };
+    }
+    return qBuildInterval();
+  }
+  // --- 6.2: written-out ornaments inside a real bar (no sign on purpose)
+  function qOrnamentInContext(){
+    const o = pick(ORN.filter(x=>!x.grace)); const main = pick(['e/4','g/4','b/4','d/5']); const r = realise(o, main);
+    const before = pick([['c/5','q'],['a/4','q'],['f/4','q']]); const after = pick([['c/5','q'],['g/4','q'],['e/4','q']]);
+    const notes = [{keys:[before[0]], dur:before[1]}, ...r.notes.slice(0, o.name==='trill'?8:r.notes.length-1).map(n=>({...n, color:'hi'})), {keys:[after[0]], dur:after[1]}];
+    const beams = (r.beams||[]).map(([a,b])=>[a+1,b+1]);
+    return { topic:'t9', sub:'Written-out ornaments', prompt:'There is NO ornament sign here on purpose. The red notes are an ornament the composer has written out in full. Which ornament is it?', stave:{clef:'treble', notes, beams, width:420, alt:'written-out '+o.name+' in a bar'},
+      options: shuffle(['trill','upper mordent','lower mordent','upper turn']), answer: o.name,
+      explain:`Look at the note pattern: ${r.text}. Trill = main and the note above, again and again. Upper mordent = main–above–main. Lower mordent = main–below–main. Upper turn = above–main–below–main.`,
+      explainStaves:[{caption:`The sign for the ${o.name}.`, spec:{clef:'treble', notes:[{keys:[main], dur:'h', orn:o.vf}], alt:o.desc}}] };
+  }
+  // --- 7.1: same notes one octave lower in another clef (check the octave, not the shape)
+  function qOctaveClef(){
+    for (let t=0;t<60;t++){
+      const maj = pick(MAJORS.filter(m=>Math.abs(m.sig)<=2)); const sc = majorScale(maj); const acc = L => sc.find(x=>x.letter===L).acc;
+      const pool = diatonicRange(['G',4],['E',5]).map(n=>({...n, acc:acc(n.letter)})); let i = rnd(pool.length); const mel = [];
+      for (let k=0;k<4;k++){ mel.push({...pool[i]}); i = Math.max(0, Math.min(pool.length-1, i + pick([-2,-1,1,2]))); }
+      const down = (ns, o) => ns.map(n=>({...n, oct:n.oct-o})); const low1 = down(mel,1), low2 = down(mel,2);
+      const clef1 = pick(['alto','tenor']); const wrongNote = low1.map(n=>({...n})); const j = 1+rnd(3); const nn = transNote(wrongNote[j], pick([1,-1]), 0); wrongNote[j] = {...nn, acc:acc(nn.letter)};
+      const opts = [{s:{clef:clef1, n:low1}, ok:true, why:`${clef1} clef, exactly one octave lower ✓`},{s:{clef:'bass', n:low2}, why:'bass clef, same letters but TWO octaves lower ✗'},{s:{clef:clef1==='alto'?'tenor':'alto', n:mel.map(n=>({...n}))}, why:'same pitch as the treble bar, not an octave lower ✗'},{s:{clef:clef1, n:wrongNote}, why:`note ${j+1} is a different note ✗`}];
+      const order = shuffle(opts); const ai = order.findIndex(x=>x.ok);
+      const mk = x => ({clef:x.s.clef, key:vfKey(maj.name), width:240, notes:barNotes(maj, x.s.n, 'q'), alt:`${x.s.clef}: ${x.s.n.map(n=>noteName(n)+n.oct).join(' ')}`});
+      return { topic:'t2', sub:'Octaves across clefs', build:true, prompt:'Which bar has exactly the same notes ONE octave lower than this treble-clef bar?', stave:{clef:'treble', key:vfKey(maj.name), notes:barNotes(maj, mel, 'q'), alt:mel.map(n=>noteName(n)+n.oct).join(' ')},
+        staves: optStaves(order.map(mk)), optGrid:true, options: ABCD.slice(), answer: ABCD[ai],
+        explain:`Find middle C in each clef first (alto: middle line; tenor: 4th line; bass: first leger line above). ${order.map((x,k)=>`${ABCD[k]}: ${x.why}`).join(' · ')}.` };
+    }
+    return qClefNote();
+  }
+  // --- 7.2(c): largest leap between neighbouring notes
+  function qLargestLeap(){
+    for (let t=0;t<80;t++){
+      const maj = pick(MAJORS.filter(m=>Math.abs(m.sig)<=4)); const sc = majorScale(maj); const acc = L => sc.find(x=>x.letter===L).acc;
+      const clef = pick(['treble','bass']); const pool = (clef==='treble' ? diatonicRange(['D',4],['G',5]) : diatonicRange(['F',2],['B',3])).map(n=>({...n, acc:acc(n.letter)}));
+      let i = rnd(pool.length); const mel = [{...pool[i]}];
+      for (let k=0;k<5;k++){ i = Math.max(0, Math.min(pool.length-1, i + pick([-1,1,-2,2,-3,3,4,-4,5]))); mel.push({...pool[i]}); }
+      const ivs = []; let bad = false; for (let k=1;k<mel.length;k++){ const iv = ivBetween(mel[k-1], mel[k]); if (!iv || iv.n===1) { bad = true; break; } ivs.push(iv); } if (bad) continue;
+      const big = Math.max(...ivs.map(v=>v.semis)); const tops = ivs.filter(v=>v.semis===big); if (tops.length!==1 || big<3) continue; const win = tops[0];
+      const keyN = `${maj.name} major`; const tf = Math.random()<0.5;
+      const stave = {clef, key:vfKey(maj.name), notes:barNotes(maj, mel, '8').map(n=>({...n, dur:'q'})), width:380, alt:mel.map(noteName).join(' ')};
+      const list = ivs.map((v,k)=>`${noteName(mel[k])}→${noteName(mel[k+1])} ${v.name} (${v.semis} semitones)`).join('; ');
+      if (tf) { const fake = Math.random()<0.5; let claim = win.name; if (fake) { const alt = ivs.filter(v=>v.name!==win.name); if (!alt.length) continue; claim = pick(alt).name; }
+        return { topic:'t5', sub:'Largest leap', prompt:`True or false? The largest leap between neighbouring notes in this melody (${keyN}) is a ${claim}.`, stave, options:['True','False'], answer: fake?'False':'True', explain:`Check every neighbouring pair — don’t judge by eye: ${list}. Largest: ${win.name}.` }; }
+      const opts = uniq([win.name, ...ivs.filter(v=>v.name!==win.name).map(v=>v.name), ...(PERFECT(win.n>8?win.n-7:win.n) ? ['augmented '+ORD(win.n),'diminished '+ORD(win.n)] : [(win.q==='major'?'minor ':'major ')+ORD(win.n)])]).slice(0,4);
+      if (opts.length<3) continue;
+      return { topic:'t5', sub:'Largest leap', prompt:`What is the largest leap between two neighbouring notes in this melody (${keyN})?`, stave, options: shuffle(opts), answer: win.name, explain:`Check every neighbouring pair and count semitones: ${list}. Largest: ${win.name}.` };
+    }
+    return qInterval();
+  }
+  // --- 7.3: which instrument can play this AT THE SAME PITCH (non-transposing and in range)
+  const SP_SETS = {
+    high:{ok:['flute','oboe','violin'], no:['bassoon','trombone','cello','tuba','double bass','clarinet in B♭','horn in F'], clef:'treble', rng:[['D',5],['A',5]], why:'high treble notes: a non-transposing treble instrument (flute, oboe, violin)'},
+    low:{ok:['bassoon','cello','trombone','tuba'], no:['flute','oboe','violin','piccolo','clarinet in B♭','trumpet in B♭','double bass'], clef:'bass', rng:[['E',2],['E',3]], why:'low bass-clef notes: a non-transposing bass instrument (bassoon, cello, trombone, tuba). The double bass transposes (sounds an octave lower)'},
+    mid:{ok:['viola'], no:['double bass','piccolo','tuba','clarinet in A','horn in F'], clef:'alto', rng:[['C',3],['C',4]], why:'alto-clef notes around and below middle C: the viola'}
+  };
+  function qSamePitch(){
+    const k = pick(['high','high','low','low','mid']); const S = SP_SETS[k]; const ans = pick(S.ok);
+    const pool = diatonicRange(S.rng[0], S.rng[1]); let i = rnd(pool.length); const mel = []; for (let j=0;j<4;j++){ mel.push(pool[i]); i = Math.max(0, Math.min(pool.length-1, i + pick([-2,-1,1,2]))); }
+    const family = {oboe:'bassoon', flute:'piccolo', violin:'double bass', cello:'violin', bassoon:'oboe', trombone:'trumpet in B♭', tuba:'trumpet in B♭', viola:'double bass'}[ans];
+    const wrong = uniq([family, ...shuffle(S.no)].filter(x=>x && x!==ans && !S.ok.includes(x))).slice(0,3);
+    return { topic:'t10', sub:'Instrument ranges', prompt:'Which instrument could play this melody AT THE SAME PITCH (it must not be a transposing instrument, and the notes must be in its range)?', stave:{clef:S.clef, notes:mel.map(n=>({keys:[noteVf(n)], dur:'q'})), alt:`${S.clef} clef: ${mel.map(n=>noteName(n)+n.oct).join(' ')}`},
+      options: shuffle([ans, ...wrong]), answer: ans,
+      explain:`“At the same pitch” = sounds as written AND can reach the notes. These are ${S.why}. Transposing instruments (clarinet, trumpet, horn, double bass, piccolo) never sound as written. Same family is not enough: the bassoon is the bass of the oboe family.` };
+  }
+  const GAP_GENS = [qRhythmBar, qNoteValueFacts, qChordMinor, qChordMinor, qCadenceChords, qBuildCompound, qOrnamentInContext, qOrnamentInContext, qOctaveClef, qLargestLeap, qSamePitch, () => qTransCheck(TC_INS[2]), qTransCheck, qTerm];
+  // the 10 questions Aryav didn't understand, in paper order (for the 3 Jan follow-up check)
+  const PAPER10 = [qRhythmBar, () => qTransCheck(TC_INS[2]), () => { for (let i=0;i<30;i++){ const q = qInterval(); if (q.sub==='Compound intervals') return q; } return qBuildCompound(); }, qBuildCompound, qCadenceChords, qChordMinor, qOrnamentInContext, qOctaveClef, qLargestLeap, qSamePitch];
+
+  const GEN = { t1:[qKeySig,qKeySig,qKeySig,qMinorScale,qCircle,qMelodyKey,qEnharmKey,qAltoKeyTriad,qAltoCheck,qBuildMinor,qBuildMinor], t2:[qClefNote,qClefNote,qClefNote,qClefRewrite,qEnharmNote,qOctaveClef], t3:[qTimeSig,qTimeSig,qDivision,qNoteValue,qNoteValue,qRewrite,qRhythmBar,qNoteValueFacts], t4:[qChromatic,qChromaticError], t5:[qInterval,qBuildInterval,qBuildCompound,qLargestLeap], t6:[qDegree], t7:[qChord,qBuildChord,qCadence,qBuildChord,qChordMinor,qChordMinor,qCadenceChords], t8:[qTransposition,qTransCheck,qTransCheck], mic:[qMusicContext], t9:[qOrnament,qOrnament,qOrnamentWritten,qOrnamentInContext,qOrnamentInContext], t10:[qInstrument,qSamePitch], t11:[qTerm,qTerm,qTerm,qSign,qSign] };
   const MOCK_MIX = { t3:4, t2:2, t8:2, t1:3, t4:1, t6:2, t5:4, t7:4, t11:2, t9:1, t10:1, mic:4 }; // 30 questions, weighted like ABRSM's 75-mark paper (26 Dec)
   function question(topic) { const q = pick(GEN[topic])(); q.id = topic + '-' + Math.random().toString(36).slice(2,8); return q; }
   function questionSub(topic, sub) { for (let i=0;i<40;i++) { const q = question(topic); if (!sub || q.sub === sub) return q; } return question(topic); }
@@ -1276,7 +1443,7 @@ const T = (() => {
   const sigOf = (t,m) => { const maj = m==='major' ? MAJORS.find(x=>x.name===t) : MAJORS.find(x=>REL_MINOR[x.name]===t); return maj ? maj.sig : null; };
   const TERM_CAT_STARTS = ['adagio','a tempo','crescendo (cresc.)','legato','vite (French)'].map(s=>TERMS.findIndex(t=>t[0]===s));
   const termCat = i => { let c = 0; TERM_CAT_STARTS.forEach((s,k)=>{ if (s>=0 && i>=s) c = k; }); return c; };
-  const ORN_NEAR = {'upper mordent':['lower mordent','trill','turn'], 'lower mordent':['upper mordent','turn','trill'], 'turn':['upper mordent','lower mordent','trill'], 'trill':['upper mordent','turn','lower mordent'], 'appoggiatura':['acciaccatura','upper mordent','turn'], 'acciaccatura':['appoggiatura','lower mordent','upper mordent']};
+  const ORN_NEAR = {'upper mordent':['lower mordent','trill','upper turn'], 'lower mordent':['upper mordent','upper turn','trill'], 'upper turn':['upper mordent','lower mordent','trill'], 'trill':['upper mordent','upper turn','lower mordent'], 'appoggiatura':['acciaccatura','upper mordent','upper turn'], 'acciaccatura':['appoggiatura','lower mordent','upper mordent']};
   function nearMisses(q){
     const a = q.answer, sub = q.sub||'', out = [];
     if (/Enharmonic|enharmonics|Chromatic scale spelling|Circle of 5ths|Music in context/.test(sub) || q.check || q.build || q.staves) return null;
@@ -1327,6 +1494,8 @@ const T = (() => {
     else if (mode === 'quick') { shuffle(Object.keys(GEN)).slice(0,3).forEach(t=>slots.push({gen:()=>question(t), fb:anyTopic})); }
     else if (mode === 'sub') { const sub = weights && weights.__sub; for (let i=0;i<10;i++) slots.push({gen:()=>questionSub(topic, sub), fb:()=>question(topic)}); }
     else if (mode === 'g4paper') { Object.entries(G4_MIX).forEach(([t,n])=>{ for (let i=0;i<n;i++) slots.push({gen:()=>g4question(t)||question('t2'), fb:()=>g4question(pick(Object.keys(G4_MIX)))||question('t2')}); }); }
+    else if (mode === 'paper10') { PAPER10.forEach(g=>slots.push({gen:g, fb:g})); }
+    else if (mode === 'gaps') { const skip = (weights && weights.__skip) || []; let gens = GAP_GENS; const gn = (weights && weights.__n) || 12; for (let i=0;i<gn;i++){ const g = gens[i % gens.length]; slots.push({gen:()=>{ for (let k=0;k<12;k++){ const q = pick(GAP_GENS)(); if (!skip.includes(q.sub)) return q; } return g(); }, fb:()=>pick(GAP_GENS)()}); } }
     else if (mode === 'alto') { [qAltoNote,qAltoNote,qAltoNote,qAltoNote,qAltoKeyTriad,qAltoKeyTriad,qAltoKeyTriad,qAltoCheck,qAltoCheck,qAltoCheck].forEach(g=>slots.push({gen:g, fb:g})); }
     else if (mode === 'review') { const ts = (weights && Array.isArray(weights.__topics) && weights.__topics.length) ? weights.__topics : Object.keys(GEN); for (let i=0;i<10;i++){ const tp = pick(ts); slots.push({gen:()=>question(tp), fb:anyTopic}); } }
     else if (mode === 'weak') {
@@ -1340,14 +1509,15 @@ const T = (() => {
       seen.add(sg); list.push(q); });
     for (let i=0;i<list.length;i++) list[i] = hardenQ(list[i]);
     if (mode === 'g4paper') { for (let i=0;i<list.length;i++){ let k=0; while (gradeOf(list[i])!=='G4' && k++<20) list[i] = g4question(pick(Object.keys(G4_MIX))) || list[i]; } }
-    if (mode === 'topic' || mode === 'sub') return list;
+    if (mode === 'topic' || mode === 'sub' || mode === 'paper10') return list;
     if (mode === 'alto') { const a = list.slice(0,4), b = shuffle(list.slice(4)); return a.concat(b); }
     if (mode === 'mock') { const sh = shuffle(list); return sh.sort((a,b)=>SECTIONS.indexOf(sectionOf(a))-SECTIONS.indexOf(sectionOf(b))); }
     return shuffle(list);
   }
   function availableSubs(){ const map = {}; Object.keys(GEN).forEach(t=>{ const s = new Set(); for (let i=0;i<250;i++){ const q = question(t); s.add(q.sub||''); } map[t] = [...s]; }); return map; }
   const setLevel = l => { LEVEL = l === 'exam' ? 'exam' : 'foundation'; };
-  return { setHard, isHard: () => HARD, nearMisses, hardenQ, sectionOf, SECTIONS, gradeOf, gradeNote, question, questionSub, availableSubs, buildTest, setLevel, getLevel: () => LEVEL, MAJORS, REL_MINOR, majorScale, noteName, vfKey, sigDesc, TERMS, GEN, MOCK_MIX, DEGREE_NAMES, ROMAN, shuffle, pick };
+  const gapSubs = ['Tricky rhythm bars','Note values & rests','Chords in minor keys','Cadences','Compound intervals','Written-out ornaments','Octaves across clefs','Largest leap','Instrument ranges','Transposing instruments','Italian terms','French & German terms'];
+  return { gapSubs, setHard, isHard: () => HARD, nearMisses, hardenQ, sectionOf, SECTIONS, gradeOf, gradeNote, question, questionSub, availableSubs, buildTest, setLevel, getLevel: () => LEVEL, MAJORS, REL_MINOR, majorScale, noteName, vfKey, sigDesc, TERMS, GEN, MOCK_MIX, DEGREE_NAMES, ROMAN, shuffle, pick };
 })();
 
 </script>
@@ -1549,7 +1719,7 @@ const AURAL = [
 ];
 const TOPIC_WEIGHT = {t1:1,t2:1.2,t3:1.2,t4:.6,t5:1.3,t6:.8,t7:1.3,t8:1,t9:.8,t10:1,t11:1.2};
 const FOUND_CAP = 0.75;
-const PLAN_VERSION = 9;
+const PLAN_VERSION = 10;
 function lessonPassed(n){ return tests.some(t=>t.mode==='lesson' && t.sub==='Step '+n && t.total>=5 && t.score>=4); }
 function lessonStepNow(){ for (let n=1;n<=6;n++) if (!lessonPassed(n)) return n; return 7; }
 const EXAM_MOVED = {from:'2026-11-30', to:'2027-01-29', readyBy:'2027-01-15'}; // 1 Dec: teacher moved the theory exam to end of January
@@ -1627,7 +1797,7 @@ function drawStave(el, spec) {
       const notes = spec.notes.map(n => {
         const sn = new VF.StaveNote({ keys: n.keys, duration: n.dur, clef: spec.clef || 'treble', auto_stem: true });
         (n.acc || []).forEach((a, i) => { if (a) sn.addModifier(new VF.Accidental(a), i); });
-        if (n.dur.endsWith('d') && VF.Dot && VF.Dot.buildAndAttach) VF.Dot.buildAndAttach([sn], { all: true });
+        { const nd = ((n.dur.replace(/r$/,'').match(/d+$/)||[''])[0]).length; for (let di=0; di<nd; di++) if (VF.Dot && VF.Dot.buildAndAttach) VF.Dot.buildAndAttach([sn], { all: true }); }
         if (n.orn) sn.addModifier(new VF.Ornament(n.orn), 0);
         if (n.grace) { const gn = new VF.GraceNote({ keys: n.grace.keys, duration: '8', slash: !!n.grace.slash, clef: spec.clef || 'treble' }); const gg = new VF.GraceNoteGroup([gn], true); sn.addModifier(gg.beamNotes(), 0); }
         if (n.label) { try { const an = new VF.Annotation(n.label); if (an.setVerticalJustification) an.setVerticalJustification(VF.Annotation.VerticalJustify.BOTTOM); if (an.setFont) an.setFont('Public Sans', 10, ''); sn.addModifier(an, 0); } catch(e){} }
@@ -1635,8 +1805,9 @@ function drawStave(el, spec) {
         return sn;
       });
       const beams = (spec.beams || []).map(([a, b]) => new VF.Beam(notes.slice(a, b + 1)));
+      const tups = (spec.tuplets || []).map(([a, b]) => { try { return new VF.Tuplet(notes.slice(a, b + 1)); } catch(e){ return null; } }).filter(Boolean);
       VF.Formatter.FormatAndDraw(ctx, stave, notes, { auto_beam: false });
-      beams.forEach(b => b.setContext(ctx).draw());
+      beams.forEach(b => b.setContext(ctx).draw()); tups.forEach(t => { try { t.setContext(ctx).draw(); } catch(e){} });
     }
     const svg = el.querySelector('svg'); if (svg) { svg.setAttribute('viewBox', `0 0 ${W} ${H}`); svg.removeAttribute('width'); svg.removeAttribute('height'); svg.style.width = Math.min(W, 420) + 'px'; }
   } catch (e) { console.warn('notation failed', e); fallback(); }
@@ -1719,7 +1890,7 @@ function adaptiveAlloc(n){ n = n||16; const all = weakBuckets(); if (!all.length
   for (let i=3; i<seen.length && used<n; i++) add(seen[i],1);
   let j=0; while (used<n && alloc.length && j<100) { alloc[j % Math.min(3, alloc.length)].count++; used++; j++; }
   return alloc; }
-const PLANNED_Q = {lesson:5, g4paper:30, alto:10, topic:15, sub:10, review:10, weak:16, mock:30, fix:8, quick:3};
+const PLANNED_Q = {gaps:12, paper10:10, lesson:5, g4paper:30, alto:10, topic:15, sub:10, review:10, weak:16, mock:30, fix:8, quick:3};
 function stoppedEarly(t){ const p = t.planned || PLANNED_Q[t.mode]; return !!p && t.mode!=='quick' && t.total < Math.ceil(0.8*p); }
 function subTopic(sub){ const t = TOPICS.find(x=>x.subs.includes(sub)); return t ? t.id : null; }
 // Exam-level accuracy per sub-area, using only the most recent 20 answers per sub so improvement shows quickly.
@@ -1768,6 +1939,59 @@ function scoreRow(label, sc, extra){ const st = statusOf(sc); const v = sc ? Mat
 
 function sendComment(){ const el = $('#commentInput'); if (!el) return; const text = (el.value||'').trim(); if (!text) return; const id = String(Date.now()); const rec = { ts: Date.now(), text }; comments[id] = rec; lsSet('g5:comments', comments); if (db) db.collection('comments').doc(id).set(rec).catch(()=>{}); el.value=''; const s = $('#commentStatus'); if (s) { s.textContent = 'Sent to Dad ✓'; setTimeout(()=>{ if ($('#commentStatus')) $('#commentStatus').textContent=''; }, 4000); } renderComments(); toast('Sent to Dad'); }
 function renderComments(){ const el = $('#commentList'); if (!el) return; const list = Object.values(comments).sort((a,b)=>b.ts-a.ts).slice(0,8); el.innerHTML = list.length ? `<div class="small muted" style="margin-top:4px">Your recent notes (${Object.keys(comments).length}):</div>` + list.map(c=>`<div class="lesson small"><span class="muted">${new Date(c.ts).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</span><br>${esc(c.text)}</div>`).join('') : ''; }
+/* ---------- 2 Jan: official sample paper (49/75) follow-up ---------- */
+const P10_DAY = '2027-01-03';
+const PAPER_DAYS = {'2027-01-09':'Practice paper 1','2027-01-16':'Practice paper 2','2027-01-23':'Practice paper 3'}; // printed ABRSM papers; no app those days
+const P10 = [
+  {q:'1.1(b)', t:'Which time signature fits the bar?', a:'4/4 (you chose 5/4)', body:['Add the bar up one crotchet beat at a time.','Beat 1: the double-dotted quaver + the tiny demisemiquaver after it. A double-dotted quaver = quaver + semiquaver + demisemiquaver; add the last demisemiquaver → exactly 1 crotchet.','Beat 2: the quaver + the 3 semiquavers marked 3. A triplet of 3 semiquavers lasts as long as 2 of them (= 1 quaver). Quaver + quaver = 1 crotchet.','Beat 3: the beamed D, the semiquaver rest and A♯ = 1 crotchet.','Beat 4: the crotchet B. Four crotchets = 4/4.'], trap:'Counting a triplet at face value. Bracket the bar into beats first, then check each beat adds up to one.'},
+  {q:'2.3', t:'Clarinet in A: checking the concert-pitch bar', a:'Key signature ✗ (should be 5 sharps) · G♮ ✓ · F♮ ✗', body:['A clarinet in A sounds a minor 3rd LOWER than written: 2 letters down, 3 semitones.','Step 1, the key: written D major (2 sharps). D down a minor 3rd: D, C, B → B major, 5 sharps. The bar shows 4 sharps → wrong ✗.','Step 2, each note: D → B ✓. B♭ → G♮ ✓ (B♭ is a LOWERED note in D major; in B major G is normally G♯, so lowered it becomes G♮). A → F♯, but the bar has F♮ ✗. E → C♯ ✓ (from the key signature).'], trap:'Checking the notes before the key. Always transpose the key note first and count the sharps or flats. Masterclass steps 3–6 practise exactly this.'},
+  {q:'4.1(a)', t:'Naming a compound interval', a:'Compound perfect 4th (you chose major 10th)', body:['Notes: B (below the stave) and E (top space).','Count the letters, bottom note = 1: B C D E F G A B C D E = 11th.','Bigger than an octave? Take away 7: 11 − 7 = 4 → a compound 4th.','Quality: B up to E is 5 semitones = perfect.'], trap:'Losing count by one letter (a 10th would be B up to D). Write the letters in the margin every time.'},
+  {q:'4.3(a)', t:'Writing a compound perfect 5th above C♯', a:'G♯ in the space just above the top line', body:['Step 1, the simple interval: a perfect 5th above C♯ → C D E F G → G, and with the ♯ on C the top note needs a ♯ too → G♯.','Step 2, compound = add an octave: move that G♯ up 7 more letters, to the next G♯.','You wrote the G♯ inside the stave — one octave too low (a simple 5th).'], trap:'Stopping after step 1. “Compound” always means more than an octave above.'},
+  {q:'5.2(a)', t:'Naming the cadence in D major', a:'Perfect (you chose imperfect)', body:['Read each chord from the BASS (left hand) up.','Last chord of bar 1: A, C♯, E with A at the bottom. A is note 5 of D major → chord V.','Chord in bar 2: D, F♯, A with D at the bottom → chord I.','V then I = perfect. Quick rule from the LAST chord: ends on I after V → perfect; ends on I after IV → plagal; ends on V → imperfect.'], trap:'Guessing from the sound or the top notes. Name the bass note of both chords first.'},
+  {q:'5.3', t:'Naming chords in C minor', a:'A = Ic, B = IVb, C = Va', body:['In a minor key, chord V uses the RAISED 7th: in C minor that is B♮, not B♭.','C minor chords: I = C E♭ G · II = D F A♭ · IV = F A♭ C · V = G B♮ D.','Find the chord the notes belong to, then look at the LOWEST note in the left hand: root → a, 3rd → b, 5th → c.','Chord A: C E♭ G with G lowest → G is the 5th of chord I → Ic.','Chord B: F A♭ C with A♭ lowest → 3rd of chord IV → IVb.','Chord C: G B♮ D with G lowest. The B♮ is the clue: only chord V has it → Va.'], trap:'Reading the lowest note from the right hand. And ticking a different box from the one you circled — only the tick counts.'},
+  {q:'6.2', t:'Written-out ornaments: there are NO signs, on purpose', a:'(a) trill · (b) upper turn', body:['“Written out” means the composer wrote the ornament as ordinary notes instead of its sign. The bracket shows where it is; you recognise it from the PATTERN of notes.','Trill: the main note and the note above, alternating fast many times (sign: tr).','Upper mordent: main → above → main, 3 quick notes. Lower mordent: main → below → main.','Upper turn: above → main → below → main, 4 notes (sign: a sideways S).','Appoggiatura: a leaning note taking about half the main note’s time. Acciaccatura: a very quick crushed note just before the main note.','(a) D and E alternate again and again → trill on D. (b) A, G, F♯, G = above, main, below, main around G → upper turn on G.'], trap:'Expecting a sign. When a question says “written-out”, look for these note patterns.'},
+  {q:'7.1', t:'Which bars are exactly one octave lower?', a:'Only A (you ticked A, B and C)', body:['Check each version against bar 2, one note at a time, INCLUDING which octave it is in.','A (alto clef): the same notes exactly one octave lower, same slurs and dots ✓.','B (bass clef): same letter names, but the notes sit TWO octaves lower ✗.','C (tenor clef): starts on a different note ✗.','Middle C helps: alto clef = middle line; tenor clef = 4th line; bass clef = first leger line above.'], trap:'Matching the shape of the tune instead of the actual pitches.'},
+  {q:'7.2(c)', t:'The largest leap in the left hand of bar 7', a:'TRUE — a major 3rd (you said false)', body:['Name every left-hand note in bar 7, remembering the key signature (3 sharps: F♯, C♯, G♯).','Check the gap between EACH pair of neighbouring notes. Most are 2nds.','The jumps are 3rds: F♯ down to D is a major 3rd (4 semitones); A down to F♯ and D down to B are minor 3rds (3 semitones). So the largest is a major 3rd.'], trap:'Answering from a glance. Check every neighbouring pair and count the semitones.'},
+  {q:'7.3', t:'Which instrument can play it at the same pitch?', a:'Oboe (you chose bassoon)', body:['“At the same pitch” means two things: the instrument does NOT transpose, and it can REACH the notes. The phrase is high in the treble clef.','Oboe: treble instrument, reads treble clef ✓.','Bassoon: low woodwind, bass/tenor clef ✗ too low. Trombone: low brass ✗. Double bass: sounds an octave lower than written ✗.'], trap:'Picking a family member without thinking about range: oboe and bassoon are both double reeds, but the bassoon is the bass of the family.'}
+];
+function p10Read(){ return ((logs[P10_DAY]||{}).p10read)||[]; }
+function p10HTML(){ const rd = p10Read(); return `<div class="p10head"><div class="eyebrow">ABRSM sample paper · 2 January · 49/75</div><h2 style="margin:4px 0">The 10 questions you didn’t understand</h2><p class="small">Pass 50 · merit 60 · distinction 65. These 10 questions cost you 15 marks — with them right you would have had <b>64</b>. Read each one with your paper open beside you, then tap <b>Got it</b>. After all 10, do the 10-question check.</p><p class="small"><b>${rd.length} of 10 read.</b></p></div>` +
+  P10.map((x,i)=>`<details class="p10" ${rd.includes(i)?'':'open'}><summary><b>${esc(x.q)}</b> · ${esc(x.t)} ${rd.includes(i)?'<span class="tag good">✓ read</span>':''}</summary><p><b>Answer: ${esc(x.a)}</b></p><ul class="facts lessonbullets">${x.body.map(b=>`<li>${esc(b)}</li>`).join('')}</ul><div class="egbox"><b>The trap:</b> ${esc(x.trap)}</div>${rd.includes(i)?'':`<button type="button" class="btn sm primary" data-p10got="${i}">Got it ✓</button>`}</details>`).join('') +
+  `<div style="margin-top:12px">${rd.length>=10 ? '<button type="button" class="btn primary" data-start="paper10">▶ Check yourself: 10 questions</button>' : '<span class="small muted">The 10-question check unlocks when all 10 are read.</span>'} <button type="button" class="btn sm sec" data-p10close="1">Close</button></div>`; }
+function openP10(){ let ov = document.getElementById('p10ov'); if (!ov) { ov = document.createElement('div'); ov.id = 'p10ov'; ov.style.cssText = 'position:fixed;inset:0;z-index:60;background:rgba(0,0,0,.45);overflow:auto;padding:16px'; ov.innerHTML = '<div class="card" id="p10box" style="max-width:720px;margin:0 auto;padding:18px;background:var(--card,#fff)"></div>'; document.body.appendChild(ov); ov.addEventListener('click', e=>{ if (e.target===ov) ov.remove(); }); }
+  document.getElementById('p10box').innerHTML = p10HTML(); }
+function p10Got(i){ const d = P10_DAY; const cur = logs[d] || {date:d, done:[]}; const rd = new Set(cur.p10read||[]); rd.add(i); const rec = {...cur, date:d, p10read:[...rd].sort((a,b)=>a-b)}; if (rd.size>=10 && todayISO()===d) { const dn = new Set(rec.done||[]); dn.add('p10read'); rec.done = [...dn]; } logs[d] = rec; lsSet('g5:logs', logs); if (db) db.collection('log').doc(d).set(rec).catch(()=>{}); openP10(); try { renderToday(); } catch(e){} }
+/* Exam tips: two a day from 3 Jan, tick when read (Dad sees the tick). */
+const EXAM_TIPS = [
+  ['Only the tick counts. If you circle one answer and tick another, you lose the mark (5.3 on the sample paper). Make one clear choice per question.','Never leave a question blank: a blank always scores 0, a careful answer often scores.'],
+  ['Before naming ANY note, chord or interval, read the key signature and say the sharps or flats to yourself.','Cover the rest of the score with your hand so you only see the bar the question asks about.'],
+  ['Rhythm questions: draw a small bracket over every beat and check each one adds up to exactly one beat.','A triplet of 3 notes lasts as long as TWO of them. A double dot adds half, then a quarter.'],
+  ['Transposing instruments: transpose the KEY first and count the sharps/flats, then the notes.','Clarinet in A = minor 3rd lower. B♭ clarinet/trumpet = major 2nd lower. Horn in F = perfect 5th lower.'],
+  ['“Compound” = more than an octave. Write the simple interval, then move the top note up one more octave.','Interval names: count letters first (bottom note = 1), then count semitones for the quality.'],
+  ['Minor keys: chord V always has the raised 7th (A minor: E–G♯–B; C minor: G–B♮–D). An accidental in the chord is a clue.','Inversion comes from the LOWEST note in the LEFT hand: root = a, 3rd = b, 5th = c.'],
+  ['Cadences: name the bass note of both chords before you decide. Ends on V → imperfect, V–I → perfect, IV–I → plagal.','Don’t name a cadence from how it sounds in your head — work it out.'],
+  ['“Written-out ornament” = no sign. Look for the pattern: trill = main + above, many times; upper turn = above–main–below–main.','Upper mordent = main–above–main; lower mordent = main–below–main. Three quick notes.'],
+  ['Octave questions in other clefs: find middle C in each clef first (alto = middle line, tenor = 4th line, bass = first leger line above).','Check the octave, not just the letter names. Same shape ≠ same octave.'],
+  ['“Largest leap” and “true/false” questions: check EVERY neighbouring pair, don’t glance.','Count semitones to tell a major 3rd (4) from a minor 3rd (3).'],
+  ['“Same pitch” instrument = does not transpose AND can reach the notes. High treble: flute, oboe, violin. Low: bassoon, cello, trombone, tuba.','The double bass sounds an octave lower than written; the piccolo an octave higher. They never play “at the same pitch”.'],
+  ['Time plan: 75 marks in 2 hours. Do one steady pass, flag anything you’re unsure of, then come back to the flags.','Keep the last 15 minutes for checking: key signatures, accidentals, ticks.'],
+  ['Rests: a whole bar of silence is a semibreve rest in 3/4, 4/4, 6/8 — any time signature except 4/2.','In 4/4 never write one rest across beats 2 and 3: use two crotchet rests.'],
+  ['Note values: breve = 8 crotchets. A double-dotted minim = 7 quavers.','Demisemiquaver = 1/8 of a crotchet (3 beams or flags).'],
+  ['Clef → minor scale: name the notes in the clef first, then find the tonic; harmonic minor raises the 7th.','Relative major is a minor 3rd ABOVE the minor tonic — that gives the key signature.'],
+  ['Terms: largamente = broadly, morendo = dying away, calando = getting softer and slower, smorzando = dying away.','German: langsam = slow, schnell = fast, mäßig = moderate, ruhig = calm, zart = tender.'],
+  ['Music in Context: read the whole question, find the BAR NUMBER, then look only at that bar (and only that hand, if it says).','Hairpins: < crescendo (getting louder), > diminuendo (getting quieter).'],
+  ['When two options look almost the same, they differ by one accidental, one inversion or one shade of meaning. Find that difference and test it.','Fast is not the same as good: if you answered in under 10 seconds, re-check it.'],
+  ['Enharmonic pairs at Grade 5: F♯ major = G♭ major, D♯ minor = E♭ minor. Same sound, different letters.','When writing a note, check the letter name the question wants, not just the pitch.'],
+  ['Chromatic scale: each letter name at most twice, never three times; write the sharps or flats the question expects.','A chromatic scale has 12 different notes, 13 with the top tonic.'],
+  ['Exam week: sleep well, and do one short paper a day rather than cramming.','On the day: arrive early, read every question to the end, and breathe before you start.']
+];
+function tipsDayIndex(date){ const n = Math.round((new Date(date+'T00:00:00') - new Date('2027-01-03T00:00:00'))/86400000); return n; }
+function tipsHTML(){ const date = todayISO(); const n = tipsDayIndex(date); if (n < 0 || date > S.settings.theoryDate) return ''; const tips = EXAM_TIPS[n % EXAM_TIPS.length]; const read = !!(logs[date]||{}).tipsRead;
+  const past = []; for (let k = Math.min(n, EXAM_TIPS.length) - 1; k >= 0 && past.length < 12; k--) past.push(...EXAM_TIPS[k]);
+  return `<div class="lesson" id="examTips" style="margin:8px 0 10px"><div class="eyebrow">💡 Exam tips for today</div><ul class="facts lessonbullets" style="margin:6px 0">${tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${read ? '<span class="tag good">✓ Read today</span>' : '<button type="button" class="btn sm primary" id="tipsRead">✓ I’ve read these</button>'}${past.length ? `<details style="margin-top:6px"><summary class="small muted">Earlier tips (${past.length})</summary><ul class="facts small">${past.map(t=>`<li>${esc(t)}</li>`).join('')}</ul></details>` : ''}</div>`; }
+function markTipsRead(){ const d = todayISO(); const cur = logs[d] || {date:d, done:[]}; const rec = {...cur, date:d, tipsRead:true, tipsTs:Date.now()}; logs[d] = rec; lsSet('g5:logs', logs); if (db) db.collection('log').doc(d).set(rec).catch(()=>{}); toast('Tips ticked ✓'); renderToday(); }
+function gapSkip(){ const M = examSubStats(); return (T.gapSubs||[]).filter(s=>{ const e = M[s]; return e && e.n>=12 && e.r/e.n>=0.9; }); }
+
 function renderToday(){
   migrateDates(); EV = evidence();
   const phase1 = daysTo(S.settings.theoryDate) > 0; const mins = Number(S.settings.mins)||50; const date = todayISO(); const dow = new Date().getDay();
@@ -1789,18 +2013,21 @@ function renderToday(){
     $('#lessonNote').innerHTML = '<b>On the road:</b> about 20 minutes of theory a day. Grade 4 full paper on Mondays and Thursdays. Days away are not counted as missed.';
   } else if (phase1) {
     $('#todayPhase').textContent = 'Phase 1 · Theory push'; $('#todayPhase').className='tag new';
-    // Audit 29 Oct: lessons were ticked but barely read, and the same sub-areas stayed stuck for weeks. So the first block is now
-    // a targeted Fix-it (1-minute tip + 8 exam-level questions on ONE stuck sub-area), rotating among the 3 most stuck.
-    { const ls = lessonStepNow(); if (ls <= 6) items.push({k:'lesson', m:6, t:`Transposition masterclass · step ${ls} of 6`, d:'One short step a day: read the explanation, then 5 questions. Get 4 of 5 right to unlock the next step. Ask Dad or your teacher to sit with you for this one if it feels confusing.', acts:[{label:`▶ Start step ${ls}`, start:'lesson'}]}); }
-    const fx = fixTargets(); const fix = fx.length ? fx[dayNum % fx.length] : null;
-    const mockDay = dow===3 || dow===6;
-    if (fix) items.push({k:'fix', m:Math.round(mins*0.3), t:`Fix-it: ${fix.sub}`, d:`Read the 1-minute tip at the top, then 8 Grade-5 questions on just this.${fix.acc!=null?` Your recent exam-level score here: ${Math.round(fix.acc*100)}% — target 85%.`:''} Read every explanation, especially the ones you get right by luck.`, acts:[{label:'▶ Start Fix-it', start:'fix', topic:fix.topic, sub:fix.sub},{label:'📖 Full lesson', sec:true, topic:fix.topic}]});
-    else { planFallback = true; } if (!fix) items.push({k:'fix', m:Math.round(mins*0.3), t:`Learn: ${learn.name}`, d:'Read the short lesson on the topic card, then drill it.', acts:[{label:'📖 Read the lesson', topic:learn.id},{label:'Then drill it', sec:true, start:'topic', topic:learn.id}]});
-    items.push({k:'drill', m:Math.round(mins*0.45), t: dow===6 ? 'Grade 5 full mock (exam level, 30 questions)' : mockDay ? 'Full mock test (timed, all 30 questions)' : 'Weak-spot drill (adaptive, 16 questions)', d: mockDay ? 'Saturday: a full Grade 5 paper at exam level. Grade 5 topics are marked ★. All 30 in one sitting — stopping early does not count.' : `13 questions on your weak areas (most on ${topWeakAreas(3).join(', ')||'your weakest'}) + 3 🔁 keep-sharp questions on strong areas. Finish all 16 — it only ticks when you do.`, acts: mockDay ? [{label:'▶ Start full mock', start:'mock'}] : [{label:'▶ Start weak-spot drill', start:'weak'}]});
-    const pf = PARENT_FOCUS.filter(f=>date <= f.until && !focusMastered(f.mode));
-    if (pf.length) { items[0].m = Math.round(mins*0.25); items[1].m = Math.round(mins*0.35); pf.forEach(f=>items.push({k:f.k, m:Math.round(mins*0.2), t:f.t, d:f.d, acts:[{label:f.label, start:f.mode}]})); }
-    items.push({k:'review', m:mins - items.reduce((a,x)=>a+x.m,0), t:'Mixed recall: 10 questions', d:'7 questions spread across your weak areas + 3 🔁 keep-sharp questions on strong areas you haven’t seen for a while.', acts:[{label:'▶ Start mixed recall', start:'review'}]});
-    $('#lessonNote').innerHTML = `<b>Theory only until the exam (end of January — aim to be exam-ready by 15 January).</b> Pieces, scales, sight-reading and aural are still in their tabs for lesson time, but the daily plan stays on theory. <br><b>Lessons:</b> ${esc(S.settings.lesson1)}.`;
+    // 2 Jan recalibration after the official sample paper (49/75): max 30 minutes a day; printed-paper days have no app work.
+    const ls = lessonStepNow(); const paperName = PAPER_DAYS[date];
+    if (date === P10_DAY) {
+      items.push({k:'p10read', m:20, t:'Read: the 10 sample-paper questions explained', d:'The 10 questions from yesterday’s ABRSM paper that you didn’t understand, each with the answer, the steps and the trap. Have your marked paper beside you. Tap “Got it” after each one.', acts:[{label:'📖 Open the explainer', p10:true}]});
+      items.push({k:'paper10', m:10, t:'Check yourself: 10 questions on the same points', d:'One question for each of the 10 — unlocks after you’ve read all 10.', acts:[{label:'▶ Start the 10-question check', start:'paper10'}]});
+    } else if (paperName) {
+      items.push({k:'paper', m:60, t:`${paperName}: printed ABRSM paper with Dad — no app today`, d:'Do it at the table like the real exam: timed, no help, no notes. Read today’s exam tips first. Dad marks it and sends it to Claude.', acts:[{label:'✓ Dad: mark as done', doneKey:'paper'}]});
+    } else if (dow===3) {
+      items.push({k:'drill', m:30, t:'Grade 5 full mock (exam level, 30 questions)', d:'Wednesday: one full paper in one sitting, sections in ABRSM order. Stopping early does not count.', acts:[{label:'▶ Start full mock', start:'mock'}]});
+    } else {
+      if (ls <= 6) items.push({k:'lesson', m:6, t:`Transposition masterclass · step ${ls} of 6`, d:'One short step a day: read the explanation, then 5 questions. Get 4 of 5 right to unlock the next step.', acts:[{label:`▶ Start step ${ls}`, start:'lesson'}]});
+      items.push({k:'gaps', m: ls<=6 ? 12 : 14, t:`Sample-paper gaps drill (${ls<=6?12:14} questions)`, d:'Exam-style questions on exactly where the official paper cost you marks: minor-key chords, cadences, compound intervals, written-out ornaments, octaves across clefs, largest leaps, same-pitch instruments, rhythm bars, the clarinet-in-A check, terms.', acts:[{label:'▶ Start gaps drill', start:'gaps'}]});
+      items.push({k:'weak', m: ls<=6 ? 12 : 16, t:`Weak-spot drill (${ls<=6?12:16} questions)`, d:`Mostly your weakest app areas (${topWeakAreas(3).join(', ')||'your weakest'}) plus a few 🔁 keep-sharp questions.`, acts:[{label:'▶ Start weak-spot drill', start:'weak'}]});
+    }
+    $('#lessonNote').innerHTML = `<b>Theory only until the exam (29 January). 30 minutes a day.</b> Printed ABRSM papers with Dad on Saturdays 9, 16 and 23 January — no app those days. <button type="button" class="btn sm sec" data-p10="1">📖 Sample-paper explainer</button><br><b>Lessons:</b> ${esc(S.settings.lesson1)}.`;
   } else {
     $('#todayPhase').textContent = 'Phase 2 · Practical'; $('#todayPhase').className='tag';
     items.push({k:'prac', m:Math.round(mins*0.2), t:'Scales & arpeggios: '+scaleNames, d:'Rotate through the 28 items; move each one’s stage when it improves.', acts:[{label:'Open scales (notation + playback)', section:'secScales'}]});
@@ -1812,10 +2039,11 @@ function renderToday(){
   const stored = logs[date];
   const fresh = stored && Array.isArray(stored.plan) && stored.plan.length && stored.pv === PLAN_VERSION && !(stored.fb && !planFallback) && !(stored.plan||[]).some(it=>PARENT_FOCUS.some(f=>f.k===it.k && focusMastered(f.mode))); // a fallback plan made before data synced is upgraded once Fix-it targets exist
   if (fresh) plan = stored.plan;
-  else if (!todayFrozen || !fresh) { todayFrozen = true; const rec = { date, done: (stored&&stored.done)||[], plan: items.map(it=>({k:it.k, t:it.t, m:it.m, d:it.d, acts:it.acts||[]})), phase: phase1?1:2, pv: PLAN_VERSION, fb: planFallback }; logs[date] = rec; if (db) db.collection('log').doc(date).set(rec).catch(()=>{}); else lsSet('g5:logs', logs); }
+  else if (!todayFrozen || !fresh) { todayFrozen = true; const rec = { ...(stored||{}), date, done: (stored&&stored.done)||[], plan: items.map(it=>({k:it.k, t:it.t, m:it.m, d:it.d, acts:it.acts||[]})), phase: phase1?1:2, pv: PLAN_VERSION, fb: planFallback }; logs[date] = rec; if (db) db.collection('log').doc(date).set(rec).catch(()=>{}); else lsSet('g5:logs', logs); }
   const done = (logs[date] && logs[date].done) || [];
-  $('#todayList').innerHTML = plan.map(it => `<div class="today-item"><span class="mins">${it.m}′</span><span><b>${esc(it.t)}</b><br><span class="small muted">${esc(it.d)}</span>${it.acts?`<span class="acts">${it.acts.map(a=> a.href ? `<a href="${esc(a.href)}" target="_blank" rel="noopener" class="${a.sec?'sec':''}">${esc(a.label)}</a>` : `<button type="button" class="${a.sec?'sec':''}" ${a.start?`data-start="${a.start}" data-starttopic="${a.topic||''}" data-startsub="${esc(a.sub||'')}"`:''} ${a.topic&&!a.start?`data-opentopic="${a.topic}"`:''} ${a.section?`data-section="${a.section}"`:''} ${a.tool?`data-tool="${a.tool}"`:''}>${esc(a.label)}</button>`).join('')}</span>`:''}</span><span class="autotick ${done.includes(it.k)?'on':''}" title="${done.includes(it.k)?'Done':'Ticks itself when you finish this'}">${done.includes(it.k)?'✓':''}</span></div>`).join('');
-  $('#todayTitle').textContent = `Today · ${mins} minutes`;
+  $('#todayList').innerHTML = plan.map(it => `<div class="today-item"><span class="mins">${it.m}′</span><span><b>${esc(it.t)}</b><br><span class="small muted">${esc(it.d)}</span>${it.acts?`<span class="acts">${it.acts.map(a=> a.href ? `<a href="${esc(a.href)}" target="_blank" rel="noopener" class="${a.sec?'sec':''}">${esc(a.label)}</a>` : `<button type="button" class="${a.sec?'sec':''}" ${a.start?`data-start="${a.start}" data-starttopic="${a.topic||''}" data-startsub="${esc(a.sub||'')}"`:''} ${a.topic&&!a.start?`data-opentopic="${a.topic}"`:''} ${a.section?`data-section="${a.section}"`:''} ${a.tool?`data-tool="${a.tool}"`:''} ${a.p10?'data-p10="1"':''} ${a.doneKey?`data-done="${a.doneKey}"`:''}>${esc(a.label)}</button>`).join('')}</span>`:''}</span><span class="autotick ${done.includes(it.k)?'on':''}" title="${done.includes(it.k)?'Done':'Ticks itself when you finish this'}">${done.includes(it.k)?'✓':''}</span></div>`).join('');
+  $('#todayTitle').textContent = `Today · ${plan.reduce((x,it)=>x+(Number(it.m)||0),0)} minutes`;
+  { let tb = document.getElementById('examTipsWrap'); if (!tb) { tb = document.createElement('div'); tb.id = 'examTipsWrap'; const tl = $('#todayList'); tl.parentNode.insertBefore(tb, tl); } tb.innerHTML = tipsHTML(); }
   $('#todayNote').innerHTML = `<div id="todayMeter"></div>Each item ticks itself when you finish it. <button type="button" class="btn sm" id="replan" style="margin-left:6px">Re-plan today</button>` + (foundationReady() ? ` <span class="tag good" style="margin-left:6px">🎯 Ready for Exam · Grade 5 — switch on the Mock Tests tab</span>` : '');
   renderMeter();
   const tr = theoryReadiness(), pr = practicalReadiness(); const m = mockStats();
@@ -1912,16 +2140,16 @@ let run = null;
 function startTest(mode, topic, sub){
   if (mode==='lesson' && !sub) sub = 'Step ' + Math.min(6, lessonStepNow());
   const hardOn = S.settings.hard !== false && mode!=='lesson'; T.setHard(hardOn);
-  const lvl = (mode==='fix' || mode==='lesson' || (hardOn && mode!=='g4paper')) ? 'exam' : mode==='g4paper' ? 'foundation' : (mode==='mock' && new Date().getDay()===6) ? 'exam' : (S.settings.level||'foundation'); // Fix-it targets come from exam-level evidence, so they are always drilled at exam level
-  T.setLevel(S.settings.level||'foundation'); const w = weakWeights(); if (sub) w.__sub = sub; if (mode==='lesson') w.__step = parseInt(String(sub).replace('Step ',''),10) || 1; if (mode==='weak') w.__alloc = smartAlloc(16, 3, false); if (mode==='review') w.__alloc = smartAlloc(10, 3, true);
+  const lvl = (mode==='fix' || mode==='lesson' || mode==='gaps' || mode==='paper10' || (hardOn && mode!=='g4paper')) ? 'exam' : mode==='g4paper' ? 'foundation' : (mode==='mock' && new Date().getDay()===6) ? 'exam' : (S.settings.level||'foundation'); // Fix-it targets come from exam-level evidence, so they are always drilled at exam level
+  T.setLevel(S.settings.level||'foundation'); const w = weakWeights(); if (sub) w.__sub = sub; if (mode==='lesson') w.__step = parseInt(String(sub).replace('Step ',''),10) || 1; if (mode==='weak') w.__alloc = lessonStepNow()<=6 ? smartAlloc(12, 2, false) : smartAlloc(16, 3, false); if (mode==='gaps') { w.__n = lessonStepNow()<=6 ? 12 : 14; w.__skip = gapSkip(); } if (mode==='review') w.__alloc = smartAlloc(10, 3, true);
   T.setLevel(lvl); const qs = T.buildTest(mode==='fix' ? 'sub' : mode==='review' ? 'weak' : mode, topic, w); if (mode==='fix') qs.splice(PLANNED_Q.fix);
   run = { mode, topic, sub, qs, i:0, score:0, byTopic:{}, bySub:{}, byGrade:{}, answered:false, level: lvl, t0: Date.now(), quitArmed:false };
   const qb = $('#quitTest'); if (qb) { qb.textContent = 'End test'; qb.classList.remove('armed'); }
-  const tipEl = $('#runTip'); if (tipEl) { const h = mode==='fix' ? tipHTML(sub, topic) : mode==='alto' ? tipHTML('Alto clef workout', 't2') : mode==='g4paper' ? '<div class="eyebrow">Grade 4 full paper</div><p><b>Everything in this paper is Grade 4</b> — the topics in your Grade 4 book. No Grade 5 topics. 30 questions; do them all in one sitting, like the real thing.</p>' : ''; tipEl.hidden = !h; tipEl.innerHTML = h; }
+  const tipEl = $('#runTip'); if (tipEl) { const h = mode==='fix' ? tipHTML(sub, topic) : mode==='alto' ? tipHTML('Alto clef workout', 't2') : mode==='paper10' ? '<div class="eyebrow">10-question check</div><p>One question on each of the 10 sample-paper questions you read about, in the same order. Take your time and use the steps from the explainer.</p>' : mode==='gaps' ? '<div class="eyebrow">Sample-paper gaps</div><p>Questions built from where you lost marks on the official paper: tricky rhythm bars, minor-key chords, cadences from two staves, compound intervals, written-out ornaments, octaves across clefs, largest leaps, same-pitch instruments, the clarinet-in-A check and the full term list.</p>' : mode==='g4paper' ? '<div class="eyebrow">Grade 4 full paper</div><p><b>Everything in this paper is Grade 4</b> — the topics in your Grade 4 book. No Grade 5 topics. 30 questions; do them all in one sitting, like the real thing.</p>' : ''; tipEl.hidden = !h; tipEl.innerHTML = h; }
   clearInterval(window.__mockClock); const clk = $('#runClock'); if (clk) { clk.hidden = !(mode==='mock' || mode==='g4paper'); clk.textContent = '0:00'; }
   if (mode==='mock' || mode==='g4paper') window.__mockClock = setInterval(()=>{ if (!run) { clearInterval(window.__mockClock); return; } const s = Math.floor((Date.now()-run.t0)/1000); const c = $('#runClock'); if (c) c.textContent = `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`; }, 1000);
   $('#testHome').hidden = true; $('#testDone').hidden = true; $('#testRun').hidden = false;
-  $('#runLabel').textContent = (lvl==='exam' ? 'Exam level · ' : 'Foundation level · ') + (hardOn ? 'Hard · ' : '') + (mode==='lesson' ? 'Transposition masterclass · ' + sub + ' of 6' : mode==='fix' ? 'Fix-it: ' + sub : mode==='alto' ? 'Alto clef check' : mode==='g4paper' ? 'Grade 4 full paper' : mode==='mock' ? (lvl==='exam' ? 'Grade 5 full mock' : 'Full mock') : mode==='weak' ? 'Weak-spot drill' : mode==='review' ? 'Mixed recall' : mode==='quick' ? 'Sync check' : mode==='sub' ? sub : 'Topic drill: ' + TOPICS.find(t=>t.id===topic).name);
+  $('#runLabel').textContent = (lvl==='exam' ? 'Exam level · ' : 'Foundation level · ') + (hardOn ? 'Hard · ' : '') + (mode==='lesson' ? 'Transposition masterclass · ' + sub + ' of 6' : mode==='gaps' ? 'Sample-paper gaps drill' : mode==='paper10' ? 'Sample paper: 10-question check' : mode==='fix' ? 'Fix-it: ' + sub : mode==='alto' ? 'Alto clef check' : mode==='g4paper' ? 'Grade 4 full paper' : mode==='mock' ? (lvl==='exam' ? 'Grade 5 full mock' : 'Full mock') : mode==='weak' ? 'Weak-spot drill' : mode==='review' ? 'Mixed recall' : mode==='quick' ? 'Sync check' : mode==='sub' ? sub : 'Topic drill: ' + TOPICS.find(t=>t.id===topic).name);
   showQ();
 }
 function showQ(){
@@ -1954,7 +2182,7 @@ function finishTest(){
   const total = run.i + (run.answered?1:0); if (!total) { backToTests(); return; }
   const rec = { ts: Date.now(), mode: run.mode, topic: run.topic||null, sub: run.sub||null, score: run.score, total, planned: run.qs.length, byTopic: run.byTopic, bySub: run.bySub, byGrade: run.byGrade, fast: run.fast||0, hard: (()=>{ try { return T.isHard(); } catch(e){ return false; } })(), level: run.level || S.settings.level || 'foundation', secs: Math.round((Date.now()-(run.t0||Date.now()))/1000) };
   if (run.mode==='lesson') { rec.byTopic = {}; rec.bySub = {}; rec.byGrade = {}; }
-  const finished = total >= Math.ceil(0.8*run.qs.length); const doneKey = {fix:'fix', review:'review', weak:'drill', mock:'drill', alto:'alto', g4paper:'g4', lesson:'lesson'}[run.mode];
+  const finished = total >= Math.ceil(0.8*run.qs.length); const doneKey = {gaps:'gaps', paper10:'paper10', fix:'fix', review:'review', weak:'weak', mock:'drill', alto:'alto', g4paper:'g4', lesson:'lesson'}[run.mode];
   clearInterval(window.__mockClock);
   const id = 't' + rec.ts;
   tests.unshift({id, ...rec}); lsSet('g5:tests', tests); if (db) db.collection('tests').doc(id).set(rec).catch(e=>toast('Could not save test: '+(e.code||'')));
@@ -1992,7 +2220,13 @@ document.addEventListener('click', e => {
   if (b.dataset.level) { e.preventDefault(); S.settings.level = b.dataset.level; S.settings.levelTs = Date.now(); _avail=null; saveState(); renderLevel(); renderTheory(); renderToday(); if (typeof renderTestsHome==='function') renderTestsHome(); toast(b.dataset.level==='exam'?'Switched to Exam · Grade 5 questions':'Foundation-level questions'); return; }
   if (b.dataset.drill) { showTab('tests'); startTest('topic', b.dataset.drill); window.scrollTo({top:0}); return; }
   if (b.dataset.subdrill) { showTab('tests'); startTest('sub', b.dataset.subdrill, b.dataset.sub); window.scrollTo({top:0}); return; }
-  if (b.dataset.start) { showTab('tests'); startTest(b.dataset.start, b.dataset.starttopic || $('#topicPick').value, b.dataset.startsub || null); window.scrollTo({top:0}); return; }
+  if (b.dataset.p10) { openP10(); return; }
+  if (b.dataset.p10got) { p10Got(Number(b.dataset.p10got)); return; }
+  if (b.dataset.p10close) { const o = document.getElementById('p10ov'); if (o) o.remove(); return; }
+  if (b.id==='tipsRead') { markTipsRead(); return; }
+  if (b.dataset.done) { markDone(b.dataset.done, true); renderToday(); return; }
+  if (b.dataset.start==='paper10' && p10Read().length<10) { openP10(); toast('Read all 10 first, then the check unlocks'); return; }
+  if (b.dataset.start) { const o = document.getElementById('p10ov'); if (o) o.remove(); showTab('tests'); startTest(b.dataset.start, b.dataset.starttopic || $('#topicPick').value, b.dataset.startsub || null); window.scrollTo({top:0}); return; }
   if (b.dataset.opentopic) { showTab('theory'); const d = document.querySelector(`details[data-topic="${b.dataset.opentopic}"]`); if (d) { d.open = true; d.scrollIntoView({behavior:'smooth', block:'start'}); } return; }
   if (b.dataset.tool) { if (b.dataset.tool==='sr') { showTab('sr'); srNew(); window.scrollTo({top:0}); } else { showTab('practical'); const s = document.getElementById('secAural'); if (s) s.scrollIntoView({behavior:'smooth', block:'start'}); auShow('A'); } return; }
   if (b.dataset.section) { showTab('practical'); const s = document.getElementById(b.dataset.section); if (s) s.scrollIntoView({behavior:'smooth', block:'start'}); return; }
@@ -2030,7 +2264,7 @@ document.addEventListener('click', e => {
   if (b.id==='commentSend') { sendComment(); return; }
   if (b.id==='keyConnect') { tryKey($('#keyInput').value); return; }
   if (b.id==='copyReport') { copyReport(); return; }
-  if (b.id==='replan') { const d = todayISO(); const cur = logs[d] || {date:d, done:[]}; const rec = { date:d, done: cur.done||[] }; logs[d] = rec; todayFrozen = false; if (db) db.collection('log').doc(d).set(rec).catch(()=>{}); else lsSet('g5:logs', logs); renderToday(); toast('Today re-planned'); return; }
+  if (b.id==='replan') { const d = todayISO(); const cur = logs[d] || {date:d, done:[]}; const rec = { date:d, done: cur.done||[] }; ['tipsRead','tipsTs','p10read'].forEach(k=>{ if (cur[k]!==undefined) rec[k] = cur[k]; }); logs[d] = rec; todayFrozen = false; if (db) db.collection('log').doc(d).set(rec).catch(()=>{}); else lsSet('g5:logs', logs); renderToday(); toast('Today re-planned'); return; }
   if (b.id==='saveSettings') { S.settings = { ...S.settings, name:$('#sName').value.trim(), theoryDate:$('#sTheory').value||S.settings.theoryDate, pracDate:$('#sPrac').value||S.settings.pracDate, mins:Number($('#sMins').value)||50, lesson1:$('#sLesson1').value.trim(), lesson2:$('#sLesson2').value.trim() }; saveState(); renderAll(); toast('Settings saved'); return; }
 });
 document.addEventListener('change', e => { const cv = e.target.closest('[data-covered]'); if (cv) { S.covered[cv.dataset.covered] = cv.checked; saveState(); } });

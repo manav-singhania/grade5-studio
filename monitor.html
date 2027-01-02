@@ -401,7 +401,7 @@ function adaptiveAlloc(n){ n = n||16; const all = weakBuckets(); if (!all.length
   for (let i=3; i<seen.length && used<n; i++) add(seen[i],1);
   let j=0; while (used<n && alloc.length && j<100) { alloc[j % Math.min(3, alloc.length)].count++; used++; j++; }
   return alloc; }
-const PLANNED_Q = {g4paper:30, alto:10, topic:15, sub:10, review:10, weak:16, mock:30, fix:8, quick:3};
+const PLANNED_Q = {gaps:12, paper10:10, lesson:5, g4paper:30, alto:10, topic:15, sub:10, review:10, weak:16, mock:30, fix:8, quick:3};
 function stoppedEarly(t){ const p = t.planned || PLANNED_Q[t.mode]; return !!p && t.mode!=='quick' && t.total < Math.ceil(0.8*p); }
 function subTopic(sub){ const t = TOPICS.find(x=>x.subs.includes(sub)); return t ? t.id : null; }
 // Exam-level accuracy per sub-area, using only the most recent 20 answers per sub so improvement shows quickly.
@@ -564,7 +564,9 @@ function render(){
     const ticks = v && Array.isArray(v.plan) ? v.plan.map(it=>`<span class="chip ${(v.done||[]).includes(it.k)?'good':(d===today?'':'bad')}">${(v.done||[]).includes(it.k)?'✓':'✗'} ${esc(it.t.split(':')[0])} ${it.m}′</span>`).join(' ') : '<span class="small muted">plan not opened</span>';
     const timeTxt = total ? `<b>${Math.round(total/60)} min</b> <span class="small muted">(${['theory','tests','sr','practical','today'].filter(k=>tm[k]).map(k=>({theory:'theory',tests:'tests',sr:'sight-reading',practical:'practical',today:'today page'})[k]+' '+Math.round(tm[k]/60)).join(', ')})</span>` : '<span class="small muted">no active time recorded</span>';
     const acts = [];
-    dayTests.forEach(t=>acts.push(`${new Date(t.ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} ${t.mode==='g4paper'?'Grade 4 paper':t.mode==='mock'?(t.level==='exam'?'Grade 5 mock':'Full mock'):t.mode==='fix'?'Fix-it: '+esc(t.sub||''):t.mode==='alto'?'Alto clef check':t.mode==='review'?'Mixed recall':t.mode==='weak'?'Weak spots':t.mode==='quick'?'Sync check':t.mode==='sub'?esc(t.sub||'sub-area'):'Topic '+esc((TOPICS.find(x=>x.id===t.topic)||{}).name||'')} (${t.level==='exam'?'G5':'G3–4'}) <b>${t.score}/${t.total}</b>${stoppedEarly(t)?' <span class="chip bad">stopped early</span>':''}`));
+    dayTests.forEach(t=>acts.push(`${new Date(t.ts).toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})} ${t.mode==='gaps'?'Sample-paper gaps drill':t.mode==='paper10'?'Sample paper 10-question check':t.mode==='lesson'?'Masterclass '+esc(t.sub||''):t.mode==='g4paper'?'Grade 4 paper':t.mode==='mock'?(t.level==='exam'?'Grade 5 mock':'Full mock'):t.mode==='fix'?'Fix-it: '+esc(t.sub||''):t.mode==='alto'?'Alto clef check':t.mode==='review'?'Mixed recall':t.mode==='weak'?'Weak spots':t.mode==='quick'?'Sync check':t.mode==='sub'?esc(t.sub||'sub-area'):'Topic '+esc((TOPICS.find(x=>x.id===t.topic)||{}).name||'')} (${t.level==='exam'?'G5':'G3–4'}) <b>${t.score}/${t.total}</b>${stoppedEarly(t)?' <span class="chip bad">stopped early</span>':''}`));
+    if (v && (v.tipsRead || (d >= '2027-01-03' && d <= today))) acts.push(v.tipsRead ? '💡 Exam tips: read ✓' : '💡 Exam tips: <span class="chip bad">not read</span>');
+    if (v && Array.isArray(v.p10read)) acts.push(`📖 Sample-paper explainer: ${v.p10read.length}/10 read`);
     if (sr.length) acts.push(`Sight-reading: ${sr.length} piece${sr.length>1?'s':''}, results ${sr.map(x=>x.r).join(', ')} / 4${sr.some(x=>x.level==='exam')?' (incl. Grade 5 level)':''}`);
     if (au.length) acts.push('Aural: ' + au.map(([k,x])=>`${k} ×${x.n} (${x.ok} ok)`).join(', '));
     if (!acts.length && !total && !v) return '';
